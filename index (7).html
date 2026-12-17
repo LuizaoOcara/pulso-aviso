@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulso · Gestão de treinos</title>
+<meta name="theme-color" content="#11141b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rápido, preciso, feito para quem está no salão de musculação
+   IDEA: a ficha de treino e o relógio do professor vibrando quando o aluno chega
+   PICTURE: o próprio sistema, com o relógio no pulso mostrando a chegada
+   COLOUR and TYPE: grafite, branco gelo e vermelho-pulso; Manrope
+   LAYOUT: login por perfil; barra lateral no PC e abas embaixo no celular; telas de trabalho em uma coluna */
+:root{color-scheme:light;--bg:#f3f4f7;--card:#fff;--ink:#11141b;--mute:#5d6372;--line:#e3e5ec;--p:#ff3d57;--soft:#ffe8ec;--side:#11141b;--ok:#1f9d63;--warn:#d98a00}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Manrope",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(24px,3vw,32px);font-weight:800}
+h2{font-size:20px;font-weight:800}
+h3{font-size:16px;font-weight:700}
+button,input,select,textarea{font:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--p);color:#fff;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}
+.btn.dark{background:var(--ink)}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.sm{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--p);outline-offset:2px}
+input,select,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);width:100%;font-size:16px}
+textarea{min-height:64px;resize:vertical}
+label.f{display:grid;gap:5px;font-weight:600;font-size:13px;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.muted{color:var(--mute)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:#eef0f4;color:var(--mute);white-space:nowrap}
+.tag.red{background:var(--soft);color:#c21d36}.tag.ok{background:#e3f5ec;color:#157a4b}.tag.warn{background:#fff3dc;color:#9a6200}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.kpi b{display:block;font-size:28px;font-weight:800;letter-spacing:-.03em}
+.kpi span{color:var(--mute);font-size:13px}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.list{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:left;width:100%;color:inherit}
+.item:hover{border-color:#cfd3dc}
+.item .grow{flex:1}
+.item small{display:block;color:var(--mute);font-size:13px;overflow-wrap:anywhere}
+/* login */
+.login{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.login .art{background:var(--ink);color:#fff;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:space-between;gap:24px;overflow:hidden}
+.login .art p{color:#b4b9c6;max-width:44ch}
+.login .box{padding:clamp(24px,5vw,64px);display:flex;align-items:center;justify-content:center}
+.login form{width:min(420px,100%);display:grid;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;background:#e9ebf0;padding:5px;border-radius:14px}
+.seg button{min-height:40px;border:0;border-radius:10px;background:transparent;font-weight:700;cursor:pointer;color:var(--mute);font-size:14px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px}
+.logo svg{width:34px;height:34px}
+.wscene{width:min(360px,100%);align-self:center}
+/* shell */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--side);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.side .logo{font-size:19px;margin:0 8px 18px}
+.side .logo svg{width:28px;height:28px}
+.nav{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:10px;border:0;background:transparent;color:#b4b9c6;font-weight:600;cursor:pointer;text-align:left;width:100%}
+.nav svg{width:20px;height:20px;flex:none}
+.nav[aria-current=page]{background:#222733;color:#fff}
+.nav .dot{margin-left:auto;background:var(--p);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px}
+.me{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-top:1px solid #262b36}
+.me small{display:block;color:#8b91a1}
+.main{padding:clamp(16px,3vw,32px);display:grid;gap:18px;align-content:start;max-width:1200px;width:100%}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.tabbar{display:none}
+/* treino */
+.ex{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.ex .ic,.sx .ic{width:48px;height:48px;border-radius:12px;background:var(--soft);display:grid;place-items:center}
+.ex .ic svg,.sx .ic svg{width:30px;height:30px}
+.sets{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.sets button{width:34px;height:34px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;cursor:pointer;color:var(--mute)}
+.sets button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.builder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.lib{max-height:560px;overflow:auto;display:grid;gap:6px}
+.lib button{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;color:inherit;min-height:44px}
+.lib button:hover{border-color:var(--p)}
+.lib button>span:last-child{color:var(--p);font-weight:800;font-size:20px}
+.bex{display:grid;gap:8px;background:#fafbfc;border:1px solid var(--line);border-radius:12px;padding:10px}
+.bex .h{display:flex;gap:8px;align-items:center}
+.bex .h b{flex:1}
+.bex .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.bex .nums label{font-size:11px;font-weight:700;color:var(--mute);display:grid;gap:3px}
+.bex input{min-height:38px;padding:6px 8px;font-size:15px}
+.ib{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--mute);font-weight:800}
+/* recepção */
+.cam{position:relative;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#0b0d12;display:grid;place-items:center}
+.cam svg{width:100%;height:100%}
+.scan{animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(-60px)}50%{transform:translateY(60px)}}
+.log{display:grid;gap:6px;max-height:420px;overflow:auto}
+.log .item{cursor:default}
+/* relógio */
+.watch{position:fixed;top:16px;right:16px;z-index:60;width:170px;transition:transform .35s,opacity .35s}
+.watch.off{transform:translateY(-20px) scale(.9);opacity:0;pointer-events:none}
+.watch svg{width:100%;height:auto;filter:drop-shadow(0 16px 30px rgba(0,0,0,.35))}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;font-weight:600;max-width:90vw}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:130px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:13px}
+.bar i{display:block;height:10px;border-radius:99px;background:var(--p)}
+.bar span:last-child{text-align:right;font-weight:800}
+.fig{position:relative;height:220px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.demo{font-size:12px;color:var(--mute)}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,12,18,.5);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.ov>div{background:#fff;border-radius:18px;padding:20px;width:min(560px,100%);max-height:88vh;overflow:auto;display:grid;gap:12px}
+@media(max-width:1000px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.builder{grid-template-columns:minmax(0,1fr)}.builder>:first-child{display:none!important}}
+@media(max-width:820px){
+ .login{grid-template-columns:minmax(0,1fr)}.login .art{padding:24px}.wscene{display:none}
+ .shell{grid-template-columns:minmax(0,1fr)}.side{display:none}
+ .main{padding:16px 14px 96px}
+ .tabbar{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);grid-auto-flow:column;grid-auto-columns:1fr;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ .tabbar button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;font-weight:700;color:var(--mute);min-height:50px;cursor:pointer;position:relative}
+ .tabbar svg{width:22px;height:22px}
+ .tabbar button[aria-current=page]{color:var(--p)}
+ .tabbar .dot{position:absolute;top:2px;right:calc(50% - 20px);background:var(--p);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center}
+ .grid3{grid-template-columns:minmax(0,1fr)}
+ .watch{width:130px;top:10px;right:10px}
+}
+@media(max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}.bex .nums{grid-template-columns:repeat(2,minmax(0,1fr))}.bar{grid-template-columns:96px minmax(0,1fr) 34px}.seg button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.scan{animation:none}.watch{transition:none}}
+@media(max-width:600px){.item .acts{width:100%;justify-content:flex-end;padding-left:50px}.item .acts .btn{flex:1}}
+.sess{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:12px;background:#11141b;color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:4px}
+.sess small{color:#b4b9c6;font-size:12px;display:block}.sess b#crono{font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+.sess .bar{width:110px;height:8px;border-radius:9px;background:#2c3240;margin-top:6px;overflow:hidden}.sess .bar i{display:block;height:100%;background:#ff3d57;border-radius:9px}
+.descanso{position:sticky;top:74px;z-index:5;background:#fff4e0;border:1px solid #f2c36b;color:#7a4b00;border-radius:12px;padding:10px 14px;font-weight:700;display:flex;align-items:center;gap:10px}
+.descanso b{font-size:20px;font-variant-numeric:tabular-nums}.descanso button{margin-left:auto;border:0;background:#7a4b00;color:#fff;border-radius:8px;padding:6px 12px;font-weight:700;font-family:inherit}
+.descanso.fim{background:#e3f6ec;border-color:#8fd4ae;color:#13643d}
+.sets2{display:grid;grid-template-columns:44px 1fr 1fr 48px;gap:8px;align-items:center}
+.sets2>span{font-size:12px;color:#5d6372;font-weight:700}.sets2>b{text-align:center}
+.sets2 input{min-height:44px;text-align:center;font-weight:700;font-size:16px;padding:6px}
+.sets2 .ok{height:44px;border-radius:12px;border:2px solid #d5d8e0;background:#fff;font-size:20px;font-weight:800;color:#b4b9c6;cursor:pointer}
+.sets2 .ok.on{background:#1f9d63;border-color:#1f9d63;color:#fff}
+.sx.done{border-color:#8fd4ae;background:#f6fcf8}
+.sx textarea{width:100%;font:inherit;font-size:15px;border:1px solid #d5d8e0;border-radius:12px;padding:10px;resize:vertical;box-sizing:border-box}
+details.hist summary{cursor:pointer;font-size:14px;padding:4px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="watch off" id="watch" aria-live="assertive"></div>
+<div id="ov" class="ov" hidden><div id="ovb" role="dialog" aria-modal="true"></div></div>
+
+<script>
+{
+/* ---------- dados de demonstração ---------- */
+let seed = 42; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const NOMES = ['Ana','Bruno','Carla','Diego','Eduarda','Felipe','Gabriela','Henrique','Isabela','João','Karina','Lucas','Mariana','Nicolas','Olívia','Pedro','Rafaela','Samuel','Tatiane','Vinícius','Yasmin','Arthur','Beatriz','Caio','Daniela','Enzo','Fernanda','Gustavo','Helena','Igor','Júlia','Leonardo','Larissa','Matheus','Natália','Otávio','Paula','Renan','Sofia','Thiago','Valéria','Wesley','Alice','Bernardo','Camila','Davi','Elisa','Fábio','Giovana','Heitor'];
+const SOBRE = ['Silva','Santos','Oliveira','Souza','Lima','Pereira','Costa','Rodrigues','Almeida','Nascimento','Ferreira','Araújo','Ribeiro','Martins','Carvalho','Gomes','Rocha','Barbosa','Mendes','Moreira','Cardoso','Teixeira','Dias','Castro','Campos'];
+const CORES = ['#ff3d57','#3b6cf6','#1f9d63','#d98a00','#8b5cf6','#0ea5b7','#e4572e','#334155'];
+const PROFS = ['Rafael Moura','Camila Prado','Diego Ramos','Fernanda Luz','Thiago Alves','Juliana Reis','Marcos Vieira','Patrícia Nunes','Bruno Tavares','Aline Duarte','Gustavo Pires','Renata Faria','Eduardo Sales','Vanessa Rocha','Leandro Freitas','Bianca Lopes','Rodrigo Melo','Carolina Brito'].map((n,i) => ({id:'p'+i, n, c:CORES[i%8], esp:pick(['Hipertrofia','Emagrecimento','Funcional','Terceira idade','Reabilitação','Força'])}));
+const EX = [
+ ['Peito','Supino reto com barra'],['Peito','Supino inclinado com halteres'],['Peito','Crucifixo na máquina'],['Peito','Crossover na polia'],['Peito','Flexão de braço'],
+ ['Costas','Puxada frontal'],['Costas','Remada baixa'],['Costas','Remada curvada'],['Costas','Barra fixa assistida'],['Costas','Pulldown com corda'],
+ ['Pernas','Agachamento livre'],['Pernas','Leg press 45°'],['Pernas','Cadeira extensora'],['Pernas','Mesa flexora'],['Pernas','Stiff com halteres'],['Pernas','Afundo'],['Pernas','Cadeira abdutora'],['Pernas','Panturrilha em pé'],['Pernas','Elevação pélvica'],
+ ['Ombros','Desenvolvimento com halteres'],['Ombros','Elevação lateral'],['Ombros','Elevação frontal'],['Ombros','Crucifixo invertido'],
+ ['Bíceps','Rosca direta'],['Bíceps','Rosca martelo'],['Bíceps','Rosca concentrada'],
+ ['Tríceps','Tríceps na polia'],['Tríceps','Tríceps francês'],['Tríceps','Mergulho no banco'],
+ ['Abdômen','Prancha'],['Abdômen','Abdominal supra'],['Abdômen','Elevação de pernas'],
+ ['Cardio','Esteira'],['Cardio','Bicicleta'],['Cardio','Elíptico'],['Cardio','Escada']
+,
+ ['Peito','Supino declinado'],
+ ['Peito','Supino reto com halteres'],
+ ['Peito','Supino na máquina'],
+ ['Peito','Crucifixo com halteres'],
+ ['Peito','Peck deck'],
+ ['Peito','Crossover baixo'],
+ ['Peito','Pullover com halter'],
+ ['Peito','Flexão inclinada'],
+ ['Peito','Supino inclinado na máquina'],
+ ['Costas','Remada unilateral com halter'],
+ ['Costas','Remada cavalinho'],
+ ['Costas','Puxada supinada'],
+ ['Costas','Puxada triângulo'],
+ ['Costas','Remada na máquina'],
+ ['Costas','Barra fixa'],
+ ['Costas','Levantamento terra'],
+ ['Costas','Remada alta'],
+ ['Costas','Encolhimento com halteres'],
+ ['Pernas','Agachamento no smith'],
+ ['Pernas','Agachamento búlgaro'],
+ ['Pernas','Hack machine'],
+ ['Pernas','Agachamento sumô'],
+ ['Pernas','Passada'],
+ ['Pernas','Cadeira adutora'],
+ ['Pernas','Agachamento goblet'],
+ ['Pernas','Leg press horizontal'],
+ ['Pernas','Step up no banco'],
+ ['Posterior','Flexora em pé'],
+ ['Posterior','Flexora sentada'],
+ ['Posterior','Stiff com barra'],
+ ['Posterior','Bom dia'],
+ ['Posterior','Levantamento terra romeno'],
+ ['Posterior','Nordic curl'],
+ ['Glúteos','Elevação pélvica com barra'],
+ ['Glúteos','Glúteo na polia'],
+ ['Glúteos','Glúteo 4 apoios'],
+ ['Glúteos','Abdução na polia'],
+ ['Glúteos','Ponte de glúteo'],
+ ['Glúteos','Coice no cabo'],
+ ['Glúteos','Agachamento sumô com halter'],
+ ['Glúteos','Elevação pélvica unilateral'],
+ ['Panturrilha','Panturrilha sentada'],
+ ['Panturrilha','Panturrilha no leg press'],
+ ['Panturrilha','Panturrilha unilateral'],
+ ['Panturrilha','Panturrilha no smith'],
+ ['Ombros','Desenvolvimento com barra'],
+ ['Ombros','Desenvolvimento na máquina'],
+ ['Ombros','Arnold press'],
+ ['Ombros','Elevação lateral na polia'],
+ ['Ombros','Elevação lateral sentado'],
+ ['Ombros','Face pull'],
+ ['Ombros','Remada alta com halteres'],
+ ['Ombros','Crucifixo invertido na máquina'],
+ ['Bíceps','Rosca alternada'],
+ ['Bíceps','Rosca Scott'],
+ ['Bíceps','Rosca na polia'],
+ ['Bíceps','Rosca 21'],
+ ['Bíceps','Rosca inversa'],
+ ['Bíceps','Rosca spider'],
+ ['Tríceps','Tríceps testa'],
+ ['Tríceps','Tríceps corda'],
+ ['Tríceps','Tríceps coice'],
+ ['Tríceps','Tríceps banco'],
+ ['Tríceps','Supino fechado'],
+ ['Tríceps','Tríceps unilateral na polia'],
+ ['Antebraço','Rosca de punho'],
+ ['Antebraço','Rosca de punho inversa'],
+ ['Antebraço','Farmer walk'],
+ ['Antebraço','Hand grip'],
+ ['Abdômen','Abdominal infra'],
+ ['Abdômen','Abdominal oblíquo'],
+ ['Abdômen','Abdominal na polia'],
+ ['Abdômen','Prancha lateral'],
+ ['Abdômen','Abdominal bicicleta'],
+ ['Abdômen','Abdominal remador'],
+ ['Abdômen','Dead bug'],
+ ['Abdômen','Russian twist'],
+ ['Abdômen','Abdominal na bola'],
+ ['Lombar','Extensão lombar no banco'],
+ ['Lombar','Superman'],
+ ['Lombar','Hiperextensão'],
+ ['Lombar','Bird dog'],
+ ['Cardio','Remo ergométrico'],
+ ['Cardio','Corda (pular)'],
+ ['Cardio','Bike de spinning'],
+ ['Cardio','Caminhada inclinada'],
+ ['Funcional','Burpee'],
+ ['Funcional','Kettlebell swing'],
+ ['Funcional','Agachamento com salto'],
+ ['Funcional','Mountain climber'],
+ ['Funcional','Polichinelo'],
+ ['Funcional','Battle rope'],
+ ['Funcional','Box jump'],
+ ['Funcional','Wall ball'],
+ ['Funcional','Sled push'],
+ ['Funcional','Medicine ball slam'],
+ ['Funcional','Prancha com toque no ombro'],
+ ['Funcional','Afundo com salto'],
+ ['Alongamento','Alongamento de posterior'],
+ ['Alongamento','Alongamento de quadríceps'],
+ ['Alongamento','Alongamento de peitoral'],
+ ['Alongamento','Mobilidade de quadril'],
+ ['Alongamento','Mobilidade de ombro'],
+ ['Alongamento','Alongamento de lombar'],
+ ['Alongamento','Gato e vaca'],
+ ['Alongamento','Rotação torácica']
+].map(([g,n],i) => ({id:'e'+i, g, n}));
+const GRUPOS = ['Peito','Costas','Pernas','Posterior','Glúteos','Panturrilha','Ombros','Bíceps','Tríceps','Antebraço','Abdômen','Lombar','Cardio','Funcional','Alongamento','Outros'];
+const MODELOS = {
+ A:{nome:'Treino A · Peito e tríceps', ex:['e0','e1','e2','e26','e27','e29']},
+ B:{nome:'Treino B · Costas e bíceps', ex:['e5','e6','e7','e23','e24','e30']},
+ C:{nome:'Treino C · Pernas e ombros', ex:['e10','e11','e12','e13','e19','e20']}
+};
+const mkTreino = k => ({k, nome:MODELOS[k].nome, itens:MODELOS[k].ex.map(id => ({id, s:EX.find(e=>e.id===id).g==='Cardio'?1:pick([3,3,4]), r:pick(['10','12','8-10','15']), c:pick(['','10 kg','20 kg','30 kg','40 kg']), d:pick(['45s','60s','90s']), o:''}))});
+const ALUNOS = [];
+for (let i = 0; i < 1240; i++) {
+  const n = pick(NOMES) + ' ' + pick(SOBRE) + (rnd() < .3 ? ' ' + pick(SOBRE) : '');
+  const prof = PROFS[Math.floor(rnd() * PROFS.length)];
+  const peso0 = Math.round(58 + rnd() * 40);
+  ALUNOS.push({id:'a'+i, n, c:CORES[i%8], prof:prof.id, idade:16 + Math.floor(rnd()*50), plano:pick(['Mensal','Trimestral','Anual','Anual']), face:rnd() < .88, ult:Math.floor(rnd()*rnd()*40), venc:Math.floor(rnd()*90)-10, obj:pick(['Hipertrofia','Emagrecimento','Condicionamento','Saúde']), treinoDias:Math.floor(rnd()*90), peso:Array.from({length:6},(_,k) => +(peso0 - k*rnd()*1.2).toFixed(1)).reverse(), treinos:['A','B','C'].map(mkTreino)});
+}
+const AULAS = [['07:00','Spinning','Camila Prado',20],['08:00','Funcional','Diego Ramos',16],['12:00','Abdômen 30 min','Thiago Alves',15],['18:00','Spinning','Camila Prado',20],['19:00','Zumba','Juliana Reis',25],['20:00','Muay thai','Rodrigo Melo',18]].map((a,i) => ({id:'c'+i, h:a[0], n:a[1], p:a[2], v:a[3], o:Math.floor(a[3]*(.4+rnd()*.55))}));
+
+/* ---------- estado salvo (só na demonstração) ---------- */
+const KEY = 'pulso_demo_v1';
+let S = {treinos:{}, owner:{}, entradas:[], avisos:{}, feitos:{}, reservas:{}};
+try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} try { bc && bc.postMessage({sync:1}); } catch (e) {} };
+S.staff = S.staff || []; S.novos = S.novos || []; S.customEx = S.customEx || []; S.bloqAl = S.bloqAl || {}; S.alEdit = S.alEdit || {};
+S.cfg = Object.assign({nome:'Academia Demonstração', sumido:10, validade:60, aviso:true}, S.cfg || {});
+const mkLogin = n => { const w = n.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(Boolean); return w[0] + (w.length > 1 ? '.' + w[w.length-1] : ''); };
+S.staff.forEach(u => { u.login = u.login || u.email || mkLogin(u.n); u.senha = u.senha || '1234'; if (u.ativo === false) u.bloq = true; delete u.ativo; delete u.email; });
+if (!S.seeded) {
+  PROFS.forEach(p => { if (!S.staff.find(u => u.id === p.id)) S.staff.push({id:p.id, n:p.n, perfil:'Professor', esp:p.esp, c:p.c, login:mkLogin(p.n), senha:'1234'}); });
+  if (!S.staff.find(u => u.perfil === 'Recepção')) S.staff.push({id:'r0', n:'Recepção Principal', perfil:'Recepção', c:'#0ea5b7', login:'recepcao', senha:'1234'});
+  if (!S.staff.find(u => u.perfil === 'Gestor')) S.staff.push({id:'g0', n:'Gestor da Academia', perfil:'Gestor', c:'#334155', login:'gestor', senha:'1234'});
+  S.seeded = true;
+}
+S.staff.filter(u => u.perfil === 'Professor').forEach(u => { const p = PROFS.find(x => x.id === u.id); if (p) { p.n = u.n; p.esp = u.esp || p.esp; } else PROFS.push({id:u.id, n:u.n, c:u.c, esp:u.esp || 'Musculação'}); });
+S.novos.forEach(a => { if (!ALUNOS.find(x => x.id === a.id)) ALUNOS.unshift(a); });
+S.customEx.forEach(e => { if (!EX.find(x => x.id === e.id)) EX.push(e); });
+Object.entries(S.alEdit).forEach(([id, ed]) => { const a = ALUNOS.find(x => x.id === id); if (a) Object.assign(a, ed); });
+if (!S.aulas) S.aulas = AULAS.map(c => ({...c}));
+const U_ = id => S.staff.find(u => u.id === id);
+const alBloq = a => !!S.bloqAl[a.id];
+let bc = null; try { bc = new BroadcastChannel('pulso'); } catch (e) {}
+const A = id => ALUNOS.find(a => a.id === id);
+const P = id => PROFS.find(p => p.id === id);
+const ownerOf = a => S.owner[a.id] || a.prof;
+const treinosOf = a => S.treinos[a.id] || a.treinos;
+const exById = id => EX.find(e => e.id === id);
+
+/* ---------- utilidades ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ini = n => n.split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('');
+const av = (n, c, s = 38) => `<span class="av" style="background:${c};width:${s}px;height:${s}px">${esc(ini(n))}</span>`;
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const ICON = {
+ home:'<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1Z" fill="none" stroke="currentColor" stroke-width="2"/>',
+ users:'<circle cx="9" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-5-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+ plus:'<rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2"/>',
+ bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4Z M10 21h4" fill="none" stroke="currentColor" stroke-width="2"/>',
+ face:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/><path d="M9 15c2 1.5 4 1.5 6 0" fill="none" stroke="currentColor" stroke-width="2"/>',
+ dumb:'<path d="M2 12h3M19 12h3M7 7v10M17 7v10M5 9v6M19 9v6M7 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2"/>',
+ out:'<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4M10 16l-4-4 4-4M6 12h10" fill="none" stroke="currentColor" stroke-width="2"/>'
+};
+const ic = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+const LOGO = `<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ff3d57"/><path d="M5 18h6l3-7 5 13 3-6h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const exIcon = g => {
+  const m = {Peito:'<rect x="6" y="18" width="36" height="6" rx="3"/><rect x="2" y="12" width="6" height="18" rx="2"/><rect x="40" y="12" width="6" height="18" rx="2"/>',Costas:'<path d="M24 6v36M10 14l14 8 14-8" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',Pernas:'<path d="M18 6v16l-6 18M30 6v16l6 18" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',Ombros:'<circle cx="24" cy="12" r="6"/><path d="M8 26c4-8 28-8 32 0" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',Bíceps:'<path d="M10 36c0-14 6-24 16-24 8 0 12 6 12 12s-6 8-12 8" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',Tríceps:'<path d="M14 8v18c0 8 6 12 12 12h8" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',Abdômen:'<rect x="14" y="6" width="20" height="36" rx="6" fill="none" stroke="currentColor" stroke-width="4"/><path d="M14 18h20M14 30h20M24 6v36" stroke="currentColor" stroke-width="3"/>',Cardio:'<path d="M24 40S6 28 6 17a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 11-18 23-18 23Z"/>',Glúteos:'<circle cx="17" cy="26" r="11"/><circle cx="31" cy="26" r="11"/>',Posterior:'<path d="M18 6v16c0 10 2 14 0 20M30 6v16c0 10-2 14 0 20" stroke="currentColor" stroke-width="5" fill="none" stroke-linecap="round"/>',Panturrilha:'<path d="M20 6c-4 14 6 18 2 34h10c2-16-8-20-4-34Z"/>',Antebraço:'<rect x="8" y="20" width="28" height="10" rx="5"/><circle cx="38" cy="25" r="6"/>',Lombar:'<path d="M24 6c-6 10 6 18 0 36" stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round"/>',Funcional:'<path d="M18 14h12l4 26H14Z"/><path d="M18 14a6 6 0 0 1 12 0" stroke="currentColor" stroke-width="4" fill="none"/>',Alongamento:'<circle cx="24" cy="9" r="5"/><path d="M24 16v14M10 22l14-4 14 4M24 30l-10 12M24 30l10 12" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/>'};
+  return `<svg viewBox="0 0 48 48" fill="#ff3d57" color="#ff3d57" aria-hidden="true">${m[g] || m.Peito}</svg>`;
+};
+
+/* ---------- sessão ---------- */
+let U = null, view = '', perfil = 'prof';
+try { U = JSON.parse(sessionStorage.getItem('pulso_user') || 'null'); } catch (e) {}
+const setUser = u => { U = u; try { sessionStorage.setItem('pulso_user', JSON.stringify(u)); } catch (e) {} };
+
+/* ---------- relógio e avisos ---------- */
+let wt = null;
+const showWatch = (aluno, treino) => {
+  const n = aluno.n.split(' ')[0];
+  $('watch').innerHTML = `<svg viewBox="0 0 200 260" role="img" aria-label="Relógio: ${esc(aluno.n)} chegou"><rect x="62" y="0" width="76" height="60" rx="14" fill="#2a2f3a"/><rect x="62" y="200" width="76" height="60" rx="14" fill="#2a2f3a"/><rect x="186" y="104" width="10" height="34" rx="4" fill="#3a404c"/><circle cx="100" cy="130" r="92" fill="#1a1d24"/><circle cx="100" cy="130" r="80" fill="#000"/><circle cx="100" cy="86" r="18" fill="#ff3d57"/><text x="100" y="92" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#fff">${esc(ini(aluno.n))}</text><text x="100" y="128" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="18" fill="#fff">${esc(n)} chegou</text><text x="100" y="150" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" fill="#b4b9c6">${esc(treino)}</text><text x="100" y="172" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" fill="#ff8597">${hhmm(Date.now())}</text></svg>`;
+  $('watch').classList.remove('off');
+  try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {}
+  clearTimeout(wt); wt = setTimeout(() => $('watch').classList.add('off'), 6000);
+};
+const toast = m => { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+const nextTreino = a => { const t = treinosOf(a); if (!t.length) return {nome:'Aluno novo: montar treino', itens:[]}; const feitos = S.feitos[a.id] || 0; return t[feitos % t.length]; };
+const registrarEntrada = (aluno, modo) => {
+  const dono = ownerOf(aluno), tr = nextTreino(aluno);
+  const ev = {t:Date.now(), a:aluno.id, modo, prof:dono, tr:tr.nome};
+  S.entradas.unshift(ev); S.entradas = S.entradas.slice(0, 200);
+  (S.avisos[dono] = S.avisos[dono] || []).unshift(ev); S.avisos[dono] = S.avisos[dono].slice(0, 100);
+  save(); bc && bc.postMessage(ev); onEntrada(ev);
+};
+const onEntrada = ev => {
+  if (U && U.tipo === 'prof' && U.id === ev.prof && S.cfg.aviso) showWatch(A(ev.a), ev.tr);
+  render();
+};
+bc && (bc.onmessage = e => { try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (x) {} if (e.data && e.data.sync) { if ($('ov').hidden && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) render(); return; } onEntrada(e.data); });
+const naoLidos = () => U && U.tipo === 'prof' ? (S.avisos[U.id] || []).filter(e => !e.lido).length : 0;
+
+/* ---------- login ---------- */
+const PERFIS = {prof:'Professor', recep:'Recepção', aluno:'Aluno', gestor:'Gestor'};
+function viewLogin(){
+  const alunoDemo = ALUNOS.filter(a => !alBloq(a)).slice(0, 40);
+  return `<div class="login"><div class="art"><div class="logo">${LOGO}Pulso</div>
+  <svg class="wscene" viewBox="0 0 360 300" aria-hidden="true"><rect x="40" y="40" width="200" height="230" rx="24" fill="#1d212b"/><rect x="58" y="62" width="164" height="18" rx="6" fill="#2c3240"/><rect x="58" y="94" width="120" height="10" rx="5" fill="#3a404d"/>${[0,1,2,3].map(i => `<rect x="58" y="${122+i*34}" width="164" height="26" rx="8" fill="#252a35"/><rect x="66" y="${129+i*34}" width="12" height="12" rx="3" fill="${i<2?'#1f9d63':'#3a404d'}"/><rect x="86" y="${131+i*34}" width="${90-i*10}" height="8" rx="4" fill="#4a5161"/>`).join('')}<g transform="translate(250 150)"><rect x="-22" y="-92" width="44" height="40" rx="10" fill="#2a2f3a"/><rect x="-22" y="52" width="44" height="40" rx="10" fill="#2a2f3a"/><circle r="62" fill="#14171e"/><circle r="54" fill="#000"/><circle cy="-22" r="12" fill="#ff3d57"/><rect x="-34" y="0" width="68" height="10" rx="5" fill="#fff"/><rect x="-24" y="18" width="48" height="7" rx="3" fill="#6b7280"/></g></svg>
+  <div><h1 style="font-size:clamp(28px,4vw,44px)">O aluno passou na facial, o professor já sabe.</h1><p>Treinos, avaliações e agenda num só lugar. Quando o aluno chega, o aviso vai direto para o relógio do professor que montou o treino dele.</p></div></div>
+  <div class="box"><form id="lf" novalidate><h2>Entrar</h2><p class="muted" style="margin:0">${esc(S.cfg.nome)}</p>
+  <label class="f">Login<input id="lu" autocomplete="username" autocapitalize="none" placeholder="Ex.: rafael.moura"></label>
+  <label class="f">Senha<input id="ls" type="password" autocomplete="current-password"></label>
+  <p id="lerr" style="color:#c21d36;font-weight:700;margin:0;min-height:1em"></p>
+  <button class="btn" type="submit">Entrar</button>
+  <div class="card" style="display:grid;gap:10px;background:#f7f8fa"><b style="font-size:14px">Entrar rápido (demonstração)</b>
+  <div class="seg" role="group" aria-label="Perfil">${Object.entries(PERFIS).map(([k,v]) => `<button type="button" data-p="${k}" aria-pressed="${k===perfil}">${v}</button>`).join('')}</div>
+  <label class="f" ${perfil!=='prof'?'hidden':''}>Professor<select id="lp">${PROFS.filter(p => !(U_(p.id)||{}).bloq).map(p => `<option value="${p.id}">${esc(p.n)} · ${esc(p.esp)}</option>`).join('')}</select></label>
+  <label class="f" ${perfil!=='aluno'?'hidden':''}>Aluno<select id="la">${alunoDemo.map(a => `<option value="${a.id}">${esc(a.n)}</option>`).join('')}</select></label>
+  <button class="btn dark" type="button" data-rapido>Entrar como ${PERFIS[perfil]}</button>
+  <p class="demo" style="margin:0">Logins de teste: <b>gestor</b>, <b>recepcao</b> ou o nome do professor (ex.: <b>rafael.moura</b>), todos com a senha <b>1234</b>. O gestor cria e bloqueia os acessos.</p></div></form></div></div>`;
+}
+const entrarComo = u => {
+  if (u.bloq) return 'Acesso bloqueado pelo gestor.';
+  if (u.perfil === 'Professor') setUser({tipo:'prof', id:u.id, uid:u.id});
+  else if (u.perfil === 'Recepção') setUser({tipo:'recep', uid:u.id});
+  else setUser({tipo:'gestor', uid:u.id});
+  view = ''; render(); return '';
+};
+function bindLogin(){
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { perfil = b.dataset.p; render(); });
+  $('lf').onsubmit = e => { e.preventDefault();
+    const l = $('lu').value.trim().toLowerCase(), s = $('ls').value;
+    const u = S.staff.find(x => x.login.toLowerCase() === l);
+    if (!u || u.senha !== s) return $('lerr').textContent = 'Login ou senha incorretos.';
+    $('lerr').textContent = entrarComo(u);
+  };
+  document.querySelector('[data-rapido]').onclick = () => {
+    if (perfil === 'aluno') { setUser({tipo:'aluno', id:$('la').value}); view = ''; return render(); }
+    const u = perfil === 'prof' ? U_($('lp').value) : S.staff.find(x => x.perfil === (perfil === 'recep' ? 'Recepção' : 'Gestor') && !x.bloq);
+    if (!u) return $('lerr').textContent = 'Nenhum acesso ativo para este perfil.';
+    $('lerr').textContent = entrarComo(u);
+  };
+}
+
+/* ---------- navegação ---------- */
+const NAV = {
+  prof:[['inicio','Início','home'],['alunos','Meus alunos','users'],['montar','Montar treino','plus'],['avisos','Chegadas','bell']],
+  recep:[['entrada','Entrada','face'],['novo','Novo aluno','plus'],['busca','Alunos','users']],
+  aluno:[['treino','Meu treino','dumb'],['evolucao','Evolução','chart'],['aulas','Aulas','cal']],
+  gestor:[['painel','Visão geral','chart'],['equipe','Equipe','users'],['galunos','Alunos','face'],['gaulas','Aulas','cal'],['config','Ajustes','home']]
+};
+function shell(content){
+  const nav = NAV[U.tipo]; const dot = naoLidos();
+  const who = U.tipo === 'prof' ? P(U.id).n : U.tipo === 'aluno' ? A(U.id).n : (U.uid && U_(U.uid) ? U_(U.uid).n : PERFIS[U.tipo]);
+  const sub = U.tipo === 'prof' ? 'Professor · ' + P(U.id).esp : U.tipo === 'aluno' ? 'Aluno' : PERFIS[U.tipo] + ' · ' + S.cfg.nome;
+  const color = U.tipo === 'prof' ? P(U.id).c : U.tipo === 'aluno' ? A(U.id).c : '#334155';
+  const navBtn = (n, cls) => `<button class="${cls}" data-v="${n[0]}" ${view===n[0]?'aria-current="page"':''}>${ic(n[2])}<span>${n[1]}</span>${n[0]==='avisos'&&dot?`<span class="dot">${dot}</span>`:''}</button>`;
+  return `<div class="shell"><aside class="side"><div class="logo">${LOGO}Pulso</div>${nav.map(n => navBtn(n,'nav')).join('')}<div class="me">${av(who,color,34)}<div class="grow" style="flex:1"><b style="font-size:14px">${esc(who)}</b><small>${esc(sub)}</small></div><button class="ib" data-out title="Sair" aria-label="Sair" style="background:#222733;border-color:#2c3240;color:#b4b9c6">${'⇥'}</button></div></aside>
+  <main class="main">${content}</main><nav class="tabbar">${nav.map(n => navBtn(n,'')).join('')}<button data-out>${ic('out')}<span>Sair</span></button></nav></div>`;
+}
+function bindShell(){
+  document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { view = b.dataset.v; sel = null; builder = null; render(); scrollTo(0,0); });
+  document.querySelectorAll('[data-out]').forEach(b => b.onclick = () => { setUser(null); try { sessionStorage.removeItem('pulso_user'); } catch (e) {} render(); });
+}
+
+/* ---------- professor ---------- */
+let busca = '', sel = null, builder = null, gf = 'Todos', libq = '';
+const meusAlunos = () => ALUNOS.filter(a => ownerOf(a) === U.id);
+function profInicio(){
+  const me = P(U.id), meus = meusAlunos(), av_ = (S.avisos[U.id] || []);
+  const hoje = av_.filter(e => new Date(e.t).toDateString() === new Date().toDateString());
+  const vencendo = meus.filter(a => a.treinoDias > S.cfg.validade).length, sumidos = meus.filter(a => a.ult > S.cfg.sumido).length;
+  return `<div class="top"><div><span class="muted">Bom treino,</span><h1>${esc(me.n.split(' ')[0])}</h1></div><div class="row"><button class="btn ghost" data-sim>${ic('face')}Simular chegada</button><button class="btn" data-v="montar">${ic('plus')}Montar treino</button></div></div>
+  <div class="grid4"><div class="card kpi"><b>${meus.length}</b><span>alunos com treino seu</span></div><div class="card kpi"><b>${hoje.length}</b><span>chegaram hoje</span></div><div class="card kpi"><b>${vencendo}</b><span>treinos com mais de ${S.cfg.validade} dias</span></div><div class="card kpi"><b>${sumidos}</b><span>sem vir há ${S.cfg.sumido}+ dias</span></div></div>
+  <div class="grid2"><div class="card" style="display:grid;gap:10px"><div class="row" style="justify-content:space-between"><h2>Chegadas de hoje</h2><span class="tag red">Avisos no relógio</span></div>${hoje.length ? `<div class="list">${hoje.slice(0,6).map(e => { const a = A(e.a); return `<button class="item" data-al="${a.id}">${av(a.n,a.c)}<span class="grow"><b>${esc(a.n)}</b><small>${esc(e.tr)}</small></span><span class="tag">${hhmm(e.t)}</span></button>`; }).join('')}</div>` : `<p class="muted" style="margin:0">Nenhum aluno seu chegou ainda. Quando um aluno com treino seu passar na facial, o aviso aparece aqui e no seu relógio.</p>`}</div>
+  <div class="card" style="display:grid;gap:10px"><h2>Precisam de atenção</h2><div class="list">${meus.filter(a => a.treinoDias > S.cfg.validade || a.ult > S.cfg.sumido).slice(0,6).map(a => `<button class="item" data-al="${a.id}">${av(a.n,a.c)}<span class="grow"><b>${esc(a.n)}</b><small>${a.ult > S.cfg.sumido ? `Não vem há ${a.ult} dias` : `Treino com ${a.treinoDias} dias, hora de trocar`}</small></span><span class="tag ${a.ult>S.cfg.sumido?'warn':'red'}">${a.ult>S.cfg.sumido?'Sumido':'Trocar treino'}</span></button>`).join('')}</div></div></div>`;
+}
+function profAlunos(){
+  const meus = meusAlunos(), q = norm(busca);
+  const lista = (q ? ALUNOS.filter(a => norm(a.n).includes(q)) : meus).slice(0, 60);
+  return `<div class="top"><h1>${q ? 'Busca em todos os alunos' : 'Meus alunos'}</h1><span class="muted">${meus.length} com treino seu · ${ALUNOS.length} na academia</span></div>
+  <input id="q" type="search" placeholder="Buscar aluno pelo nome (busca em toda a academia)" value="${esc(busca)}">
+  <div class="list">${lista.map(a => { const o = P(ownerOf(a)); return `<button class="item" data-al="${a.id}">${av(a.n,a.c)}<span class="grow"><b>${esc(a.n)}</b><small>${esc(a.obj)} · treino de ${esc(o.id===U.id?'você':o.n)}</small></span>${a.face?'<span class="tag ok">Facial</span>':'<span class="tag">QR</span>'}</button>`; }).join('') || '<p class="muted">Nenhum aluno encontrado.</p>'}</div>`;
+}
+function alunoFicha(a){
+  const o = P(ownerOf(a)), ts = treinosOf(a);
+  return `<div class="top"><div class="row">${a.foto ? `<img src="${a.foto}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">` : av(a.n,a.c,52)}<div><h1>${esc(a.n)}</h1><span class="muted">${a.idade} anos · ${esc(a.obj)} · plano ${esc(a.plano)}</span></div></div><div class="row"><button class="btn ghost" data-back>Voltar</button><button class="btn" data-edit="${a.id}">${ic('plus')}Montar novo treino</button></div></div>
+  <div class="grid3"><div class="card kpi"><b>${a.ult === 0 ? 'Hoje' : a.ult + ' dias'}</b><span>desde a última vinda</span></div><div class="card kpi"><b>${a.peso[a.peso.length-1] ? a.peso[a.peso.length-1] + ' kg' : 'Pendente'}</b><span>última avaliação</span></div><div class="card kpi"><b style="font-size:18px">${esc(o.n)}</b><span>montou o treino e recebe os avisos</span></div></div>
+  ${(S.hist[a.id] || []).length ? `<div class="card" style="display:grid;gap:10px"><h3>Treinos feitos pelo aluno</h3>${S.hist[a.id].slice(0,5).map(h => `<details class="hist"><summary><b>${esc(h.nome)}</b> · ${new Date(h.ini).toLocaleDateString('pt-BR')} · ${fmtT(h.dur)} · ${h.series} séries · ${Math.round(h.vol)} kg${h.exs.some(e => e.obs) ? ' · <span class="tag warn">tem observação</span>' : ''}</summary>${h.exs.map(e => `<div style="font-size:14px;padding:6px 0;border-top:1px solid var(--line,#e3e5ec)"><b>${esc(e.n)}</b>: ${e.sets.filter(s => s.ok).map(s => `${esc(s.kg || '0')} kg × ${esc(s.r || '0')}`).join(' · ') || '<span class="muted">não fez</span>'}${e.obs ? `<div style="color:#8a5a00">“${esc(e.obs)}”</div>` : ''}${e.vid ? '<div class="muted">Aluno gravou vídeo da execução</div>' : ''}</div>`).join('')}</details>`).join('')}</div>` : ''}
+  ${ts.length ? '' : '<div class="card">Aluno novo, ainda sem treino. Toque em <b>Montar novo treino</b>.</div>'}${ts.map(t => `<div class="card" style="display:grid;gap:8px"><h3>${esc(t.nome)}</h3>${t.itens.map(it => { const e = exById(it.id); return `<div class="ex"><span class="ic">${exIcon(e.g)}</span><div><b>${esc(e.n)}</b><div class="muted" style="font-size:13px">${it.s} × ${esc(it.r)}${it.c?' · '+esc(it.c):''} · descanso ${esc(it.d)}${it.o?' · '+esc(it.o):''}</div></div><span class="tag">${esc(e.g)}</span></div>`; }).join('')}</div>`).join('')}`;
+}
+function profMontar(){
+  if (!builder) {
+    return `<div class="top"><h1>Montar treino</h1></div><div class="card" style="display:grid;gap:12px"><p class="muted" style="margin:0">Escolha o aluno. Ao salvar, você passa a ser o professor responsável e recebe o aviso quando ele chegar.</p><input id="qb" type="search" placeholder="Digite o nome do aluno" value="${esc(busca)}"><div class="list">${(busca ? ALUNOS.filter(a => norm(a.n).includes(norm(busca))) : meusAlunos()).slice(0,12).map(a => `<button class="item" data-edit="${a.id}">${av(a.n,a.c)}<span class="grow"><b>${esc(a.n)}</b><small>Treino atual de ${esc(P(ownerOf(a)).n)}</small></span><span class="tag">Escolher</span></button>`).join('')}</div></div>`;
+  }
+  const a = A(builder.a), t = builder.t[builder.k];
+  const lib = EX.filter(e => (gf === 'Todos' || e.g === gf) && (!libq || norm(e.n).includes(norm(libq))));
+  return `<div class="top"><div class="row">${av(a.n,a.c,44)}<div><h1>Treino de ${esc(a.n.split(' ')[0])}</h1><span class="muted">${esc(a.obj)} · ${a.idade} anos</span></div></div><div class="row"><button class="btn ghost" data-cancel>Cancelar</button><button class="btn" data-salvar>Salvar treino</button></div></div>
+  <div class="chips" role="group" aria-label="Divisão">${Object.keys(builder.t).map(k => `<button class="chip" data-k="${k}" aria-pressed="${k===builder.k}">Treino ${k}</button>`).join('')}<button class="chip" data-addk>+ Divisão</button></div>
+  <div class="builder"><div class="card" style="display:grid;gap:10px"><h3>Biblioteca de exercícios</h3><input id="lq" type="search" placeholder="Buscar exercício" value="${esc(libq)}"><div class="chips">${['Todos',...GRUPOS].map(g => `<button class="chip" data-g="${g}" aria-pressed="${g===gf}">${g}</button>`).join('')}</div><div class="lib">${lib.map(e => `<button data-add="${e.id}"><span><b>${esc(e.n)}</b><br><small class="muted">${esc(e.g)}</small></span><span aria-label="Adicionar">+</span></button>`).join('')}</div></div>
+  <div class="card" style="display:grid;gap:10px"><label class="f">Nome do treino<input id="tn" value="${esc(t.nome)}"></label><div class="list" id="bl">${t.itens.length ? t.itens.map((it,i) => { const e = exById(it.id); return `<div class="bex"><div class="h"><b>${i+1}. ${esc(e.n)}</b><button class="ib" data-up="${i}" aria-label="Subir">↑</button><button class="ib" data-dn="${i}" aria-label="Descer">↓</button><button class="ib" data-rm="${i}" aria-label="Remover">×</button></div><div class="nums"><label>Séries<input data-f="s" data-i="${i}" inputmode="numeric" value="${esc(it.s)}"></label><label>Repetições<input data-f="r" data-i="${i}" value="${esc(it.r)}"></label><label>Carga<input data-f="c" data-i="${i}" value="${esc(it.c)}" placeholder="kg"></label><label>Descanso<input data-f="d" data-i="${i}" value="${esc(it.d)}"></label></div><input data-f="o" data-i="${i}" value="${esc(it.o)}" placeholder="Observação (ex.: cadência lenta, cuidado com o joelho)"><input data-f="v" data-i="${i}" value="${esc(it.v || '')}" inputmode="url" placeholder="Link do vídeo de como fazer (YouTube, Instagram…) · opcional"></div>`; }).join('') : '<p class="muted">Nenhum exercício ainda.</p>'}</div><button class="btn dark" data-pick>${ic('plus')}Adicionar exercício</button></div></div>`;
+}
+function profAvisos(){
+  const av_ = S.avisos[U.id] || [];
+  av_.forEach(e => e.lido = true); save();
+  return `<div class="top"><h1>Chegadas dos seus alunos</h1><span class="tag red">Só alunos com treino montado por você</span></div>
+  <div class="list">${av_.length ? av_.map(e => { const a = A(e.a); return `<button class="item" data-al="${a.id}">${av(a.n,a.c)}<span class="grow"><b>${esc(a.n)} chegou</b><small>${esc(e.tr)} · entrou por ${e.modo === 'facial' ? 'reconhecimento facial' : 'QR code'}</small></span><span class="tag">${hhmm(e.t)}</span></button>`; }).join('') : '<div class="card muted">Nenhuma chegada ainda. Abra a Recepção em outra aba e simule a leitura facial de um aluno seu.</div>'}</div>`;
+}
+
+/* ---------- recepção ---------- */
+let rq = '', rsel = null;
+function recepEntrada(){
+  const ent = S.entradas.slice(0, 30);
+  const sug = rq ? ALUNOS.filter(a => norm(a.n).includes(norm(rq))).slice(0,6) : [];
+  const cur = rsel ? A(rsel) : null;
+  return `<div class="top"><h1>Entrada</h1><span class="muted">${S.entradas.filter(e => new Date(e.t).toDateString() === new Date().toDateString()).length} entradas hoje</span></div>
+  <div class="grid2"><div class="card" style="display:grid;gap:12px"><div class="cam"><svg viewBox="0 0 400 300" aria-label="Leitor facial (simulado)"><rect width="400" height="300" fill="#0b0d12"/><circle cx="200" cy="130" r="56" fill="#1d212b"/><path d="M110 300c0-60 40-96 90-96s90 36 90 96" fill="#1d212b"/><path d="M120 50h-30v30M280 50h30v30M120 230h-30v-30M280 230h30v-30" stroke="#ff3d57" stroke-width="5" fill="none"/><g class="scan"><rect x="90" y="138" width="220" height="3" fill="#ff3d57" opacity=".85"/></g><text x="200" y="284" text-anchor="middle" font-family="Manrope,sans-serif" font-size="13" fill="#8b91a1">Leitor facial da catraca (simulado)</text></svg></div>
+  <label class="f">Aluno na frente do leitor<input id="rq" type="search" placeholder="Digite o nome para simular" value="${esc(rq)}"></label>
+  ${sug.length ? `<div class="list">${sug.map(a => `<button class="item" data-rs="${a.id}">${av(a.n,a.c,32)}<span class="grow"><b>${esc(a.n)}</b><small>Treino de ${esc(P(ownerOf(a)).n)}</small></span>${alBloq(a)?'<span class="tag red">Bloqueado</span>':a.face?'<span class="tag ok">Facial</span>':'<span class="tag">Sem facial</span>'}</button>`).join('')}</div>` : ''}
+  ${cur ? `<div class="item" style="cursor:default">${av(cur.n,cur.c)}<span class="grow"><b>${esc(cur.n)}</b><small>O aviso vai para ${esc(P(ownerOf(cur)).n)}</small></span></div>` : ''}
+  ${cur && alBloq(cur) ? '<p class="tag red" style="justify-self:start">Entrada bloqueada pelo gestor: a catraca não libera. Peça para o aluno falar com a gerência.</p>' : ''}<div class="row"><button class="btn" data-face ${cur && (!cur.face || alBloq(cur)) ? 'disabled' : ''}>${ic('face')}${cur ? 'Ler rosto de ' + esc(cur.n.split(' ')[0]) : 'Simular aluno aleatório'}</button><button class="btn ghost" data-qr ${cur && !alBloq(cur) ? '' : 'disabled'}>Entrada por QR code</button></div>
+  ${cur && !cur.face ? '<p class="tag warn" style="justify-self:start">Este aluno não autorizou a biometria (LGPD): entrada por QR code</p>' : ''}</div>
+  <div class="card" style="display:grid;gap:10px"><h2>Últimas entradas</h2><div class="log">${ent.length ? ent.map(e => { const a = A(e.a), p = P(e.prof); return `<div class="item">${av(a.n,a.c,32)}<span class="grow"><b>${esc(a.n)}</b><small>Aviso enviado para ${esc(p.n)}</small></span><span class="tag">${hhmm(e.t)}</span></div>`; }).join('') : '<p class="muted">Nenhuma entrada ainda.</p>'}</div></div></div>`;
+}
+function recepBusca(){
+  const q = norm(rq), lista = (q ? ALUNOS.filter(a => norm(a.n).includes(q)) : ALUNOS).slice(0, 80);
+  return `<div class="top"><h1>Alunos</h1><span class="muted">${ALUNOS.length} cadastrados · ${ALUNOS.filter(a => a.face).length} com facial autorizada</span></div><input id="rq2" type="search" placeholder="Buscar aluno" value="${esc(rq)}">
+  <div class="list">${lista.map(a => `<div class="item" style="cursor:default">${av(a.n,a.c,34)}<span class="grow"><b>${esc(a.n)}</b><small>Plano ${esc(a.plano)} · ${a.venc < 0 ? 'mensalidade vencida há ' + (-a.venc) + ' dias' : 'vence em ' + a.venc + ' dias'}</small></span>${alBloq(a) ? '<span class="tag red">Bloqueado</span>' : a.venc < 0 ? '<span class="tag red">Vencido</span>' : a.face ? '<span class="tag ok">Facial</span>' : '<span class="tag">QR</span>'}</div>`).join('')}</div>`;
+}
+
+/* ---------- aluno ---------- */
+let tk = 0, vids = {}, crono = null, desc = null;
+S.sessao = S.sessao || {}; S.hist = S.hist || {};
+const fmtT = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const segDesc = d => { const m = String(d || '').match(/(\d+)\s*(min|m)?/i); if (!m) return 60; return m[2] ? +m[1] * 60 : +m[1]; };
+const repsNum = r => { const m = String(r || '').match(/\d+/g); return m ? m[m.length - 1] : ''; };
+const ultimaCarga = (aid, exId) => { for (const h of (S.hist[aid] || [])) { const e = h.exs.find(x => x.id === exId); if (e) { const s = e.sets.filter(x => x.ok && x.kg); if (s.length) return s[s.length - 1].kg; } } return ''; };
+const videoDemo = (it, e) => it.v ? it.v : 'https://www.youtube.com/results?search_query=' + encodeURIComponent(e.n + ' execução correta');
+function novaSessao(a, k){
+  const t = treinosOf(a)[k], d = {};
+  t.itens.forEach((it, i) => { const kg = ultimaCarga(a.id, it.id) || String(it.c || '').replace(/[^\d.,]/g,''); d[i] = {sets:Array.from({length:Math.max(1, +it.s || 1)}, () => ({kg, r:repsNum(it.r), ok:false})), obs:''}; });
+  return {k, ini:Date.now(), d};
+}
+function alunoTreino(){
+  const a = A(U.id), ts = treinosOf(a), o = P(ownerOf(a)), ss = S.sessao[a.id];
+  if (!ts.length) return `<div class="top"><h1>Seu treino</h1></div><div class="card">Seu treino ainda está sendo montado por ${esc(o.n)}. Ele aparece aqui assim que ficar pronto.</div>`;
+  if (!ss) {
+    const t = ts[tk % ts.length], hs = S.hist[a.id] || [];
+    return `<div class="top"><div><span class="muted">Olá, ${esc(a.n.split(' ')[0])}</span><h1>Seu treino de hoje</h1></div><span class="tag">Montado por ${esc(o.n)}</span></div>
+    <div class="chips">${ts.map((x,i) => `<button class="chip" data-tk="${i}" aria-pressed="${i===tk%ts.length}">Treino ${x.k}</button>`).join('')}</div>
+    <div class="card" style="display:grid;gap:12px"><div><h2 style="margin:0">${esc(t.nome)}</h2><span class="muted">${t.itens.length} exercícios · cerca de ${Math.round(t.itens.reduce((s,it) => s + (+it.s||1) * (40 + segDesc(it.d)), 0) / 60)} min</span></div>
+    <button class="btn" data-iniciar="${tk % ts.length}" style="font-size:17px;padding:16px">▶ Iniciar treino</button>
+    <p class="demo" style="margin:0">O cronômetro conta o tempo na academia. Em cada exercício você anota o peso e as repetições de cada série, escreve observações e pode gravar um vídeo da execução.</p></div>
+    <div class="list">${t.itens.map(it => { const e = exById(it.id), uc = ultimaCarga(a.id, it.id); return `<div class="ex"><span class="ic">${exIcon(e.g)}</span><div><b>${esc(e.n)}</b><div class="muted" style="font-size:13px">${it.s} × ${esc(it.r)}${it.c?' · '+esc(it.c):''} · descanso ${esc(it.d)}${uc ? ' · última vez ' + esc(uc) + ' kg' : ''}</div>${it.o?`<div style="font-size:13px">${esc(it.o)}</div>`:''}</div><span class="tag">${esc(e.g)}</span></div>`; }).join('')}</div>
+    ${hs.length ? `<h3>Últimos treinos</h3><div class="list">${hs.slice(0,3).map(h => `<div class="item" style="cursor:default"><span class="grow"><b>${esc(h.nome)}</b><small>${new Date(h.ini).toLocaleDateString('pt-BR')} · ${fmtT(h.dur)} · ${h.series} séries · ${Math.round(h.vol)} kg levantados</small></span></div>`).join('')}</div>` : ''}`;
+  }
+  const t = ts[ss.k] || ts[0], tot = t.itens.length, feitos = t.itens.filter((_, i) => ss.d[i] && ss.d[i].sets.every(s => s.ok)).length;
+  return `<div class="sess"><div><small>Treino em andamento · ${esc(t.nome)}</small><b id="crono">${fmtT((Date.now() - ss.ini) / 1000)}</b></div><div style="text-align:right"><small>${feitos}/${tot} exercícios</small><div class="bar"><i style="width:${tot ? feitos / tot * 100 : 0}%"></i></div></div></div>
+  <div id="desc" class="descanso" hidden></div>
+  <div class="list">${t.itens.map((it, i) => { const e = exById(it.id), d = ss.d[i] || {sets:[], obs:''}, ok = d.sets.length && d.sets.every(s => s.ok), vk = U.id + '_' + i;
+    return `<div class="card sx ${ok ? 'done' : ''}" style="display:grid;gap:10px"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="ic" style="flex:none">${exIcon(e.g)}</span><div class="grow" style="flex:1"><b>${i+1}. ${esc(e.n)}</b><div class="muted" style="font-size:13px">Meta: ${it.s} × ${esc(it.r)}${it.c?' · '+esc(it.c):''} · descanso ${esc(it.d)}</div>${it.o?`<div style="font-size:13px;margin-top:2px">Professor: ${esc(it.o)}</div>`:''}</div>${ok ? '<span class="tag ok">Feito</span>' : ''}</div>
+    <div class="sets2"><span>Série</span><span>Peso (kg)</span><span>Repetições</span><span></span>${d.sets.map((s, j) => `<b>${j+1}</b><input inputmode="decimal" data-kg="${i}" data-j="${j}" value="${esc(s.kg)}" aria-label="Peso da série ${j+1}" placeholder="kg"><input inputmode="numeric" data-rp="${i}" data-j="${j}" value="${esc(s.r)}" aria-label="Repetições da série ${j+1}"><button class="ok ${s.ok ? 'on' : ''}" data-ok="${i}" data-j="${j}" aria-pressed="${s.ok}" aria-label="Concluir série ${j+1}">✓</button>`).join('')}</div>
+    <div class="row" style="gap:8px"><button class="btn ghost sm" data-maisset="${i}">+ Série</button><a class="btn ghost sm" href="${esc(videoDemo(it, e))}" target="_blank" rel="noopener">▶ Vídeo de como fazer</a><label class="btn ghost sm" style="cursor:pointer">● ${vids[vk] ? 'Trocar meu vídeo' : 'Gravar meu vídeo'}<input type="file" accept="video/*" capture="user" data-vid="${i}" hidden></label></div>
+    ${vids[vk] ? `<video src="${vids[vk]}" controls playsinline style="width:100%;max-height:260px;border-radius:12px;background:#000"></video>` : d.vid ? '<span class="tag" style="justify-self:start">Vídeo enviado ao professor</span>' : ''}
+    <textarea data-obs="${i}" rows="2" placeholder="Observações (ex.: senti o ombro, aumentar peso na próxima)">${esc(d.obs)}</textarea></div>`; }).join('')}</div>
+  <div class="row" style="justify-content:space-between"><button class="btn ghost" data-cancelsess>Cancelar treino</button><button class="btn dark" data-fim>Finalizar treino</button></div>`;
+}
+function pararCrono(){ clearInterval(crono); crono = null; }
+function ligarCrono(){
+  pararCrono(); const ss = U && U.tipo === 'aluno' && S.sessao[U.id]; if (!ss) return;
+  crono = setInterval(() => {
+    const c = $('crono'); if (!c) return pararCrono(); c.textContent = fmtT((Date.now() - ss.ini) / 1000);
+    const dv = $('desc'); if (desc && dv) { const r = Math.ceil((desc.fim - Date.now()) / 1000); if (r <= 0) { dv.textContent = 'Descanso acabou: próxima série!'; dv.classList.add('fim'); try { navigator.vibrate && navigator.vibrate([200,80,200]); } catch (e) {} desc = null; setTimeout(() => { const x = $('desc'); if (x && !desc) x.hidden = true; }, 3000); } else { dv.hidden = false; dv.classList.remove('fim'); dv.innerHTML = `Descanso <b>${fmtT(r)}</b> <button data-pulardesc>Pular</button>`; dv.querySelector('[data-pulardesc]').onclick = () => { desc = null; dv.hidden = true; }; } }
+  }, 500);
+}
+function alunoEvolucao(){
+  const a = A(U.id), ps = a.peso, mx = Math.max(...ps) + 1, mn = Math.min(...ps) - 1;
+  const meses = ['jul','ago','set','out','nov','dez'];
+  const pts = ps.map((p,i) => [30 + i * 104, 20 + (mx - p) / (mx - mn) * 160]);
+  return `<div class="top"><h1>Sua evolução</h1><span class="muted">Avaliações dos últimos 6 meses</span></div>
+  <div class="grid3"><div class="card kpi"><b>${ps[ps.length-1]} kg</b><span>peso atual</span></div><div class="card kpi"><b>${(ps[ps.length-1]-ps[0]).toFixed(1)} kg</b><span>desde julho</span></div><div class="card kpi"><b>${S.feitos[a.id] || 0}</b><span>treinos concluídos no app</span></div></div>
+  <div class="card"><h3>Peso (kg)</h3><div class="fig"><svg viewBox="0 0 580 210" preserveAspectRatio="none" aria-label="Gráfico de peso">${[0,1,2,3].map(i => `<line x1="20" x2="570" y1="${20+i*53}" y2="${20+i*53}" stroke="#e3e5ec"/>`).join('')}<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#ff3d57" stroke-width="3"/>${pts.map((p,i) => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#ff3d57"/><text x="${p[0]}" y="${p[1]-12}" text-anchor="middle" font-size="12" font-family="Manrope" font-weight="700" fill="#11141b">${ps[i]}</text><text x="${p[0]}" y="205" text-anchor="middle" font-size="12" font-family="Manrope" fill="#5d6372">${meses[i]}</text>`).join('')}</svg></div></div>`;
+}
+function alunoAulas(){
+  const a = A(U.id), r = S.reservas[a.id] || [];
+  return `<div class="top"><h1>Aulas de hoje</h1><span class="muted">Reserve sua vaga</span></div><div class="list">${S.aulas.map(c => { const tem = r.includes(c.id), oc = c.o + (tem?1:0), cheio = oc >= c.v; return `<div class="item" style="cursor:default"><span class="tag" style="font-size:14px">${c.h}</span><span class="grow"><b>${esc(c.n)}</b><small>${esc(c.p)} · ${oc}/${c.v} vagas</small></span><button class="btn sm ${tem?'ghost':''}" data-res="${c.id}" ${cheio&&!tem?'disabled':''}>${tem?'Cancelar':cheio?'Lotada':'Reservar'}</button></div>`; }).join('')}</div>`;
+}
+
+
+/* ---------- recepção: novo aluno com facial ---------- */
+let nf = null, camStream = null;
+const novoVazio = () => ({n:'', cpf:'', tel:'', nasc:'', cep:'', rua:'', num:'', bairro:'', cidade:'Londrina', plano:'Mensal', obj:'Hipertrofia', prof:PROFS[0].id, rn:'', rcpf:'', rtel:'', rpar:'Mãe', lgpd:false, foto:null});
+const idadeDe = d => { if (!d) return null; const n = new Date(d + 'T12:00'), h = new Date(); let i = h.getFullYear() - n.getFullYear(); if (h.getMonth() < n.getMonth() || (h.getMonth() === n.getMonth() && h.getDate() < n.getDate())) i--; return i; };
+const cpfOk = c => { c = (c || '').replace(/\D/g,''); if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false; for (const k of [9,10]) { let s = 0; for (let i = 0; i < k; i++) s += +c[i] * (k + 1 - i); if ((s * 10 % 11) % 10 !== +c[k]) return false; } return true; };
+const mascCpf = v => v.replace(/\D/g,'').slice(0,11).replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d)/,'$1.$2').replace(/(\d{3})(\d{1,2})$/,'$1-$2');
+const mascTel = v => { const d = v.replace(/\D/g,'').slice(0,11); return d.length > 10 ? d.replace(/(\d{2})(\d{5})(\d{0,4})/,'($1) $2-$3') : d.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3').replace(/-$/,''); };
+const mascCep = v => v.replace(/\D/g,'').slice(0,8).replace(/(\d{5})(\d)/,'$1-$2');
+function recepNovo(){
+  nf = nf || novoVazio();
+  const idade = idadeDe(nf.nasc), menor = idade != null && idade < 18;
+  const inp = (k, label, extra = '') => `<label class="f">${label}<input id="nf_${k}" value="${esc(nf[k])}" ${extra}></label>`;
+  return `<div class="top"><div><h1>Novo aluno</h1><span class="muted">Cadastro e registro do rosto para a catraca</span></div></div>
+  <div class="grid2" style="align-items:start"><div style="display:grid;gap:12px"><div class="card" style="display:grid;gap:12px"><h2>Dados do aluno</h2>
+  ${inp('n','Nome completo','autocomplete="off" placeholder="Ex.: Mariana Souza"')}
+  <div class="grid2">${inp('cpf','CPF','inputmode="numeric" placeholder="000.000.000-00"')}<label class="f">Nascimento<input id="nf_nasc" type="date" value="${esc(nf.nasc)}"></label></div>
+  ${idade != null ? `<span class="tag ${menor?'warn':''}" style="justify-self:start">${idade} anos${menor ? ' · menor de idade: precisa de responsável' : ''}</span>` : ''}
+  ${inp('tel','WhatsApp','inputmode="tel" placeholder="(43) 90000-0000"')}
+  <div class="grid2"><label class="f">Plano<select id="nf_plano">${['Mensal','Trimestral','Semestral','Anual'].map(x => `<option ${x===nf.plano?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">Objetivo<select id="nf_obj">${['Hipertrofia','Emagrecimento','Condicionamento','Saúde','Reabilitação'].map(x => `<option ${x===nf.obj?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  <label class="f">Professor da avaliação inicial<select id="nf_prof">${PROFS.filter(p => !(U_(p.id)||{}).bloq).map(p => `<option value="${p.id}" ${p.id===nf.prof?'selected':''}>${esc(p.n)} · ${esc(p.esp)}</option>`).join('')}</select></label>
+  <p class="demo" style="margin:0">Até ter um treino montado, o aviso de chegada vai para este professor. Depois, vai para quem montar o treino.</p></div>
+  <div class="card" style="display:grid;gap:12px"><h2>Endereço</h2>
+  <div class="grid2">${inp('cep','CEP','inputmode="numeric" placeholder="00000-000"')}${inp('cidade','Cidade')}</div>
+  ${inp('rua','Rua','autocomplete="off"')}
+  <div class="grid2">${inp('num','Número','inputmode="numeric"')}${inp('bairro','Bairro')}</div></div>
+  ${menor ? `<div class="card" style="display:grid;gap:12px;border-color:#f2c36b"><h2>Responsável</h2>
+  ${inp('rn','Nome do responsável','autocomplete="off"')}
+  <div class="grid2">${inp('rcpf','CPF do responsável','inputmode="numeric" placeholder="000.000.000-00"')}<label class="f">Parentesco<select id="nf_rpar">${['Mãe','Pai','Avó','Avô','Tio(a)','Tutor(a) legal'].map(x => `<option ${x===nf.rpar?'selected':''}>${x}</option>`).join('')}</select></label></div>
+  ${inp('rtel','WhatsApp do responsável','inputmode="tel" placeholder="(43) 90000-0000"')}</div>` : ''}</div>
+  <div class="card" style="display:grid;gap:12px"><h2>Reconhecimento facial</h2>
+  <label class="row" style="gap:10px;align-items:flex-start;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="nf_lgpd" ${nf.lgpd?'checked':''} style="width:22px;height:22px;min-height:0;margin-top:2px;accent-color:var(--p)"><span style="font-size:14px">${menor ? 'O <b>responsável</b> autoriza' : 'O aluno <b>autoriza</b>'} o uso da imagem do rosto somente para liberar a entrada na academia, conforme a LGPD. A autorização pode ser revogada a qualquer momento, com entrada por QR code.</span></label>
+  <div class="cam" id="nf_cam">${nf.foto ? `<img src="${nf.foto}" alt="Rosto cadastrado" style="width:100%;height:100%;object-fit:cover">` : `<svg viewBox="0 0 400 300" aria-label="Câmera"><rect width="400" height="300" fill="#0b0d12"/><ellipse cx="200" cy="140" rx="70" ry="90" fill="none" stroke="#ff3d57" stroke-width="3" stroke-dasharray="8 8"/><text x="200" y="270" text-anchor="middle" font-family="Manrope,sans-serif" font-size="13" fill="#8b91a1">Posicione o rosto dentro do contorno</text></svg>`}</div>
+  <div class="row"><button class="btn dark" data-camon ${nf.lgpd?'':'disabled'}>Abrir câmera</button><button class="btn" data-snap ${nf.lgpd?'':'disabled'}>${nf.foto?'Tirar de novo':'Capturar rosto'}</button></div>
+  ${nf.foto ? '<span class="tag ok" style="justify-self:start">Rosto capturado: será enviado ao leitor facial</span>' : nf.lgpd ? '<span class="tag warn" style="justify-self:start">Falta capturar o rosto</span>' : '<span class="tag" style="justify-self:start">Sem autorização: entrada por QR code</span>'}
+  <p class="err" id="nf_err" style="color:#c21d36;font-weight:700;margin:0;min-height:1em"></p>
+  <button class="btn" data-cadastrar>Cadastrar aluno</button><p class="demo" style="margin:0">A cobrança mensal entra numa próxima etapa.</p></div></div>`;
+}
+const NF = ['n','cpf','tel','nasc','cep','rua','num','bairro','cidade','plano','obj','prof','rn','rcpf','rtel','rpar'];
+const lerNovo = () => { if (!$('nf_n')) return; NF.forEach(k => { if ($('nf_' + k)) nf[k] = $('nf_' + k).value; }); nf.lgpd = $('nf_lgpd').checked; };
+const pararCam = () => { try { camStream && camStream.getTracks().forEach(t => t.stop()); } catch (e) {} camStream = null; };
+const fotoSimulada = nome => { const c = document.createElement('canvas'); c.width = 160; c.height = 120; const g = c.getContext('2d'); g.fillStyle = '#1d212b'; g.fillRect(0,0,160,120); g.fillStyle = CORES[nome.length % 8]; g.beginPath(); g.arc(80,52,26,0,7); g.fill(); g.beginPath(); g.ellipse(80,128,48,40,0,0,7); g.fill(); g.fillStyle = '#fff'; g.font = 'bold 20px sans-serif'; g.textAlign = 'center'; g.fillText(ini(nome || 'Aluno'),80,59); return c.toDataURL('image/jpeg', .7); };
+
+/* ---------- gestor: equipe, alunos, aulas, ajustes ---------- */
+const senhaNova = () => { const ch = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 6; i++) s += ch[Math.floor(Math.random() * ch.length)]; return s; };
+let ef = 'Todos', gq = '', gf2 = 'Todos';
+function gestorEquipe(){
+  const lista = S.staff.filter(u => ef === 'Todos' || u.perfil === ef);
+  return `<div class="top"><div><h1>Equipe e acessos</h1><span class="muted">${S.staff.filter(u => !u.bloq).length} acessos ativos · ${S.staff.filter(u => u.bloq).length} bloqueados</span></div><button class="btn" data-usr="">${ic('plus')}Criar acesso</button></div>
+  <div class="chips">${['Todos','Professor','Recepção','Gestor'].map(x => `<button class="chip" data-ef="${x}" aria-pressed="${x===ef}">${x}</button>`).join('')}</div>
+  <div class="list">${lista.map(u => { const n = u.perfil === 'Professor' ? ALUNOS.filter(a => ownerOf(a) === u.id).length : null; return `<div class="item" style="cursor:default;flex-wrap:wrap">${av(u.n,u.c || '#334155')}<span class="grow"><b>${esc(u.n)}</b><small>${esc(u.perfil)}${u.esp ? ' · ' + esc(u.esp) : ''} · login <b>${esc(u.login)}</b>${n != null ? ' · ' + n + ' alunos' : ''}</small></span>${u.bloq ? '<span class="tag red">Bloqueado</span>' : '<span class="tag ok">Ativo</span>'}<span class="row acts" style="gap:6px"><button class="btn ghost sm" data-usr="${u.id}">Editar</button>${U && u.id === U.uid ? '' : `<button class="btn ${u.bloq?'':'ghost'} sm" data-bloq="${u.id}">${u.bloq ? 'Desbloquear' : 'Bloquear'}</button>`}</span></div>`; }).join('')}</div>`;
+}
+function abrirUsuario(id){
+  const u = id ? U_(id) : null, novo = !u, eu = u && U && u.id === U.uid;
+  const nAl = u && u.perfil === 'Professor' ? ALUNOS.filter(a => ownerOf(a) === u.id).length : 0;
+  $('ovb').innerHTML = `<h2>${novo ? 'Criar acesso' : 'Editar acesso'}</h2>
+  <label class="f">Nome<input id="na_n" value="${esc(u ? u.n : '')}" placeholder="Ex.: Paulo Henrique"></label>
+  <label class="f">Perfil<select id="na_p" ${eu ? 'disabled' : ''}>${['Professor','Recepção','Gestor'].map(x => `<option ${u && u.perfil===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <label class="f" id="na_espL" ${u && u.perfil!=='Professor'?'hidden':''}>Especialidade<select id="na_esp">${['Musculação','Hipertrofia','Emagrecimento','Funcional','Terceira idade','Reabilitação','Força','Aulas coletivas'].map(x => `<option ${u && u.esp===x?'selected':''}>${x}</option>`).join('')}</select></label>
+  <div class="grid2"><label class="f">Login<input id="na_l" value="${esc(u ? u.login : '')}" autocapitalize="none" placeholder="Ex.: paulo ou paulo@academia"></label><label class="f">Senha<span class="row" style="gap:6px;flex-wrap:nowrap"><input id="na_s" value="${esc(u ? u.senha : senhaNova())}" autocapitalize="none"><button class="ib" type="button" data-gera title="Gerar senha" aria-label="Gerar senha" style="width:44px;height:44px">↻</button></span></label></div>
+  <p class="demo" style="margin:0">O login pode ser qualquer nome ou e-mail, não precisa existir. A senha precisa ter pelo menos 4 caracteres.</p>
+  <p id="na_err" style="color:#c21d36;font-weight:700;margin:0;min-height:1em"></p>
+  <div class="row" style="justify-content:space-between">${!novo && !eu ? `<button class="btn ghost sm" data-del style="color:#c21d36">Excluir acesso</button>` : '<span></span>'}<span class="row"><button class="btn ghost" data-ovclose>Cancelar</button><button class="btn" data-salvarusr>${novo ? 'Criar acesso' : 'Salvar'}</button></span></div>`;
+  $('ov').hidden = false; setTimeout(() => $('na_n').focus(), 0);
+  $('na_p').onchange = () => { $('na_espL').hidden = $('na_p').value !== 'Professor'; };
+  if (novo) $('na_n').oninput = () => { $('na_l').value = $('na_n').value.trim() ? mkLogin($('na_n').value) : ''; };
+  $('ovb').querySelector('[data-gera]').onclick = () => { $('na_s').value = senhaNova(); };
+  $('ovb').querySelector('[data-ovclose]').onclick = () => { fecharOv(); render(); };
+  const del = $('ovb').querySelector('[data-del]');
+  del && (del.onclick = () => {
+    if (nAl) return $('na_err').textContent = `${u.n.split(' ')[0]} tem ${nAl} alunos com treino. Bloqueie o acesso ou transfira os alunos antes de excluir.`;
+    S.staff = S.staff.filter(x => x.id !== u.id); save(); fecharOv(); toast('Acesso excluído.'); render();
+  });
+  $('ovb').querySelector('[data-salvarusr]').onclick = () => {
+    const n = $('na_n').value.trim(), l = $('na_l').value.trim(), s = $('na_s').value, perfil = eu ? u.perfil : $('na_p').value;
+    if (n.length < 3) return $('na_err').textContent = 'Digite o nome.';
+    if (l.length < 3 || /\s/.test(l)) return $('na_err').textContent = 'O login precisa ter pelo menos 3 caracteres e nenhum espaço.';
+    if (S.staff.find(x => x.login.toLowerCase() === l.toLowerCase() && x !== u)) return $('na_err').textContent = 'Já existe um acesso com este login.';
+    if (s.length < 4) return $('na_err').textContent = 'A senha precisa ter pelo menos 4 caracteres.';
+    if (u && u.perfil === 'Professor' && perfil !== 'Professor' && nAl) return $('na_err').textContent = 'Este professor tem alunos com treino. Transfira os alunos antes de mudar o perfil.';
+    const dados = {n, perfil, login:l, senha:s, esp: perfil === 'Professor' ? $('na_esp').value : ''};
+    let alvo = u;
+    if (novo) { alvo = {id:'u' + Date.now(), c:CORES[S.staff.length % 8], ...dados}; S.staff.unshift(alvo); }
+    else Object.assign(u, dados);
+    if (perfil === 'Professor') { const pr = PROFS.find(x => x.id === alvo.id); pr ? Object.assign(pr, {n, esp:dados.esp}) : PROFS.push({id:alvo.id, n, c:alvo.c, esp:dados.esp}); }
+    save();
+    const txt = `Seu acesso ao Pulso\nLogin: ${l}\nSenha: ${s}\nPerfil: ${perfil}`;
+    $('ovb').innerHTML = `<h2>${novo ? 'Acesso criado' : 'Acesso atualizado'}</h2><div class="card" style="white-space:pre-line;font-weight:600">${esc(txt)}</div><p class="muted" style="margin:0">Envie estes dados para ${esc(n.split(' ')[0])}.</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-copiar>Copiar dados</button><button class="btn" data-ovclose>Concluir</button></div>`;
+    $('ovb').querySelector('[data-copiar]').onclick = async () => { try { await navigator.clipboard.writeText(txt); toast('Dados copiados.'); } catch (x) { toast('Não foi possível copiar: selecione o texto e copie.'); } };
+    $('ovb').querySelector('[data-ovclose]').onclick = () => { fecharOv(); render(); };
+  };
+}
+function gestorAlunos(){
+  const q = norm(gq);
+  const f = a => gf2 === 'Todos' || (gf2 === 'Bloqueados' && alBloq(a)) || (gf2 === 'Sumidos' && a.ult > S.cfg.sumido) || (gf2 === 'Vencidos' && a.venc < 0) || (gf2 === 'Sem facial' && !a.face) || (gf2 === 'Novos' && a.novo);
+  const todos = ALUNOS.filter(a => (!q || norm(a.n).includes(q) || (a.cpf || '').replace(/\D/g,'').includes(gq.replace(/\D/g,'') || '#')) && f(a));
+  return `<div class="top"><div><h1>Alunos</h1><span class="muted">${ALUNOS.length} cadastrados · ${Object.values(S.bloqAl).filter(Boolean).length} bloqueados</span></div></div>
+  <input id="gq" type="search" placeholder="Buscar por nome ou CPF" value="${esc(gq)}">
+  <div class="chips">${['Todos','Bloqueados','Sumidos','Vencidos','Sem facial','Novos'].map(x => `<button class="chip" data-gf2="${x}" aria-pressed="${x===gf2}">${x}</button>`).join('')}</div>
+  <p class="muted" style="margin:0">${todos.length} ${todos.length === 1 ? 'aluno' : 'alunos'}${todos.length > 80 ? ' · mostrando os 80 primeiros' : ''}</p>
+  <div class="list">${todos.slice(0,80).map(a => `<div class="item" style="cursor:default;flex-wrap:wrap">${a.foto ? `<img src="${a.foto}" alt="" style="width:38px;height:38px;border-radius:50%;object-fit:cover">` : av(a.n,a.c)}<span class="grow"><b>${esc(a.n)}</b><small>Plano ${esc(a.plano)} · professor ${esc(P(ownerOf(a)).n)} · ${a.venc < 0 ? 'vencido há ' + (-a.venc) + ' dias' : 'vence em ' + a.venc + ' dias'}</small></span>${alBloq(a) ? '<span class="tag red">Bloqueado</span>' : a.face ? '<span class="tag ok">Facial</span>' : '<span class="tag">QR</span>'}<span class="row acts" style="gap:6px"><button class="btn ghost sm" data-gal="${a.id}">Gerenciar</button><button class="btn ${alBloq(a)?'':'ghost'} sm" data-bal="${a.id}">${alBloq(a) ? 'Desbloquear' : 'Bloquear'}</button></span></div>`).join('') || '<p class="muted">Nenhum aluno encontrado.</p>'}</div>`;
+}
+function abrirAluno(id){
+  const a = A(id);
+  $('ovb').innerHTML = `<div class="row">${a.foto ? `<img src="${a.foto}" alt="" style="width:52px;height:52px;border-radius:50%;object-fit:cover">` : av(a.n,a.c,52)}<div><h2>${esc(a.n)}</h2><span class="muted">${a.idade ? a.idade + ' anos' : ''}${a.cpf ? ' · CPF ' + esc(a.cpf) : ''}</span></div></div>
+  ${a.end ? `<p class="muted" style="margin:0">${esc(a.end)}</p>` : ''}${a.resp ? `<p class="muted" style="margin:0">Responsável: ${esc(a.resp)}</p>` : ''}
+  <label class="f">Professor responsável (recebe o aviso de chegada)<select id="ga_p">${PROFS.filter(p => !(U_(p.id)||{}).bloq).map(p => `<option value="${p.id}" ${p.id===ownerOf(a)?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label>
+  <div class="grid2"><label class="f">Plano<select id="ga_pl">${['Mensal','Trimestral','Semestral','Anual'].map(x => `<option ${x===a.plano?'selected':''}>${x}</option>`).join('')}</select></label><label class="f">Entrada<select id="ga_f"><option value="1" ${a.face?'selected':''}>Facial (autorizada)</option><option value="0" ${!a.face?'selected':''}>Só QR code</option></select></label></div>
+  <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="ga_b" ${alBloq(a)?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--p)"><span><b>Bloquear entrada</b> (a catraca não libera e a recepção vê o aviso)</span></label>
+  <div class="row" style="justify-content:space-between">${a.novo ? '<button class="btn ghost sm" data-delal style="color:#c21d36">Excluir aluno</button>' : '<span></span>'}<span class="row"><button class="btn ghost" data-ovclose>Cancelar</button><button class="btn" data-salval>Salvar</button></span></div>`;
+  $('ov').hidden = false;
+  $('ovb').querySelector('[data-ovclose]').onclick = () => { fecharOv(); render(); };
+  const d = $('ovb').querySelector('[data-delal]');
+  d && (d.onclick = () => { S.novos = S.novos.filter(x => x.id !== a.id); const k = ALUNOS.indexOf(a); if (k >= 0) ALUNOS.splice(k, 1); save(); fecharOv(); toast('Aluno excluído.'); render(); });
+  $('ovb').querySelector('[data-salval]').onclick = () => {
+    S.owner[a.id] = $('ga_p').value; a.plano = $('ga_pl').value; a.face = $('ga_f').value === '1';
+    S.alEdit[a.id] = Object.assign(S.alEdit[a.id] || {}, {plano:a.plano, face:a.face});
+    S.bloqAl[a.id] = $('ga_b').checked; if (!S.bloqAl[a.id]) delete S.bloqAl[a.id];
+    const nv = S.novos.find(x => x.id === a.id); if (nv) Object.assign(nv, {plano:a.plano, face:a.face});
+    save(); fecharOv(); toast('Aluno atualizado.'); render();
+  };
+}
+function gestorAulas(){
+  return `<div class="top"><div><h1>Aulas coletivas</h1><span class="muted">O que aparece para os alunos reservarem</span></div><button class="btn" data-novaaula>${ic('plus')}Nova aula</button></div>
+  <div class="list">${S.aulas.slice().sort((x,y) => x.h.localeCompare(y.h)).map(c => `<div class="item" style="cursor:default"><span class="tag" style="font-size:14px">${esc(c.h)}</span><span class="grow"><b>${esc(c.n)}</b><small>${esc(c.p)} · ${c.o}/${c.v} vagas ocupadas</small></span><button class="btn ghost sm" data-delaula="${c.id}">Remover</button></div>`).join('') || '<p class="muted">Nenhuma aula cadastrada.</p>'}</div>`;
+}
+function abrirAula(){
+  $('ovb').innerHTML = `<h2>Nova aula</h2><div class="grid2"><label class="f">Horário<input id="au_h" type="time" value="18:00"></label><label class="f">Vagas<input id="au_v" inputmode="numeric" value="20"></label></div><label class="f">Aula<input id="au_n" placeholder="Ex.: Spinning, Funcional, Zumba"></label><label class="f">Professor<select id="au_p">${PROFS.filter(p => !(U_(p.id)||{}).bloq).map(p => `<option>${esc(p.n)}</option>`).join('')}</select></label><p id="au_err" style="color:#c21d36;font-weight:700;margin:0;min-height:1em"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-ovclose>Cancelar</button><button class="btn" data-salvaula>Adicionar</button></div>`;
+  $('ov').hidden = false; setTimeout(() => $('au_n').focus(), 0);
+  $('ovb').querySelector('[data-ovclose]').onclick = () => { fecharOv(); render(); };
+  $('ovb').querySelector('[data-salvaula]').onclick = () => { const n = $('au_n').value.trim(), v = parseInt($('au_v').value, 10); if (!n) return $('au_err').textContent = 'Digite o nome da aula.'; if (!(v > 0)) return $('au_err').textContent = 'Informe o número de vagas.'; S.aulas.push({id:'c' + Date.now(), h:$('au_h').value || '00:00', n, p:$('au_p').value, v, o:0}); save(); fecharOv(); toast('Aula adicionada.'); render(); };
+}
+function gestorConfig(){
+  const eu = U_(U.uid) || {};
+  return `<div class="top"><h1>Ajustes</h1></div><div class="grid2" style="align-items:start">
+  <div class="card" style="display:grid;gap:12px"><h2>Academia</h2><label class="f">Nome da academia<input id="cf_nome" value="${esc(S.cfg.nome)}"></label>
+  <div class="grid2"><label class="f">Aluno "sumido" depois de (dias)<input id="cf_sum" inputmode="numeric" value="${S.cfg.sumido}"></label><label class="f">Trocar treino depois de (dias)<input id="cf_val" inputmode="numeric" value="${S.cfg.validade}"></label></div>
+  <label class="row" style="gap:10px;cursor:pointer;flex-wrap:nowrap"><input type="checkbox" id="cf_av" ${S.cfg.aviso?'checked':''} style="width:22px;height:22px;min-height:0;accent-color:var(--p)"><span><b>Aviso de chegada no relógio</b> dos professores</span></label>
+  <button class="btn" data-salvacfg style="justify-self:start">Salvar ajustes</button></div>
+  <div style="display:grid;gap:12px"><div class="card" style="display:grid;gap:12px"><h2>Minha conta</h2><label class="f">Nome<input id="me_n" value="${esc(eu.n || '')}"></label><div class="grid2"><label class="f">Login<input id="me_l" value="${esc(eu.login || '')}" autocapitalize="none"></label><label class="f">Nova senha<input id="me_s" type="password" placeholder="Deixe vazio para manter"></label></div><p id="me_err" style="color:#c21d36;font-weight:700;margin:0;min-height:1em"></p><button class="btn dark" data-salvame style="justify-self:start">Salvar minha conta</button></div>
+  <div class="card" style="display:grid;gap:10px"><h2>Demonstração</h2><p class="muted" style="margin:0">Apaga tudo o que foi criado neste aparelho (acessos, alunos novos, treinos, entradas) e volta ao início.</p><button class="btn ghost" data-reset style="justify-self:start;color:#c21d36">Restaurar demonstração</button></div></div></div>`;
+}
+function fecharOv(){ $('ov').hidden = true; $('ovb').innerHTML = ''; }
+$('ov').addEventListener('click', e => { if (e.target.id === 'ov') { fecharOv(); render(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('ov').hidden) { fecharOv(); render(); } });
+
+/* ---------- seletor de exercícios (celular e PC) ---------- */
+let pg = 'Todos', pq = '';
+function abrirPicker(){
+  const draw = () => {
+    const lib = EX.filter(e => (pg === 'Todos' || e.g === pg) && (!pq || norm(e.n).includes(norm(pq))));
+    const n = builder.t[builder.k].itens.length, exato = pq.trim() && EX.some(e => norm(e.n) === norm(pq.trim()));
+    $('ovb').innerHTML = `<div class="row" style="justify-content:space-between"><h2>Adicionar exercício</h2><span class="tag">${n} no treino</span></div><input id="pk_q" type="search" placeholder="Buscar entre ${EX.length} exercícios" value="${esc(pq)}"><div class="chips">${['Todos',...GRUPOS].map(g => `<button class="chip" data-pg="${g}" aria-pressed="${g===pg}">${g}</button>`).join('')}</div>${pq.trim() && !exato ? `<div class="card" style="display:grid;gap:8px;background:#fafbfc"><b>Não achou? Adicione “${esc(pq.trim())}”</b><div class="row" style="flex-wrap:nowrap"><select id="pk_g" style="flex:1">${GRUPOS.map(g => `<option ${g===(pg==='Todos'?'Outros':pg)?'selected':''}>${g}</option>`).join('')}</select><button class="btn sm" data-pknovo>Adicionar</button></div><small class="muted">Fica salvo na biblioteca para usar em outros treinos.</small></div>` : `<p class="demo" style="margin:0">Não achou o exercício? Digite o nome na busca para adicionar um novo.</p>`}<div class="lib" style="max-height:46vh">${lib.map(e => `<button data-pk="${e.id}"><span style="display:flex;gap:10px;align-items:center"><span class="ic" style="width:34px;height:34px;border-radius:9px;background:var(--soft);display:grid;place-items:center;flex:none">${exIcon(e.g).replace('viewBox','width="22" height="22" viewBox')}</span><span><b>${esc(e.n)}</b><br><small class="muted">${esc(e.g)}</small></span></span><span aria-label="Adicionar">+</span></button>`).join('') || '<p class="muted">Nenhum exercício encontrado.</p>'}</div><button class="btn" data-pkok>Concluir</button>`;
+    const q = $('pk_q'); q.oninput = () => { pq = q.value; draw(); const nq = $('pk_q'); nq.focus(); nq.setSelectionRange(pq.length, pq.length); };
+    $('ovb').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { pg = b.dataset.pg; draw(); });
+    $('ovb').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => { const e = exById(b.dataset.pk); builder.t[builder.k].itens.push({id:e.id, s:['Cardio','Alongamento'].includes(e.g)?1:3, r:e.g==='Cardio'?'20 min':e.g==='Alongamento'?'30s':'12', c:'', d:'60s', o:''}); toast(e.n + ' adicionado'); draw(); });
+    const pn = $('ovb').querySelector('[data-pknovo]');
+    pn && (pn.onclick = () => { const e = {id:'x' + Date.now(), g:$('pk_g').value, n:pq.trim().replace(/^./, c => c.toUpperCase())}; S.customEx.push(e); EX.push(e); save(); builder.t[builder.k].itens.push({id:e.id, s:3, r:'12', c:'', d:'60s', o:''}); toast(e.n + ' criado e adicionado'); pq = ''; draw(); });
+    $('ovb').querySelector('[data-pkok]').onclick = () => { fecharOv(); render(); };
+  };
+  syncName(); draw(); $('ov').hidden = false;
+}
+
+/* ---------- gestor ---------- */
+function gestorPainel(){
+  const hoje = S.entradas.filter(e => new Date(e.t).toDateString() === new Date().toDateString()).length;
+  const sumidos = ALUNOS.filter(a => a.ult > S.cfg.sumido).length, vencidos = ALUNOS.filter(a => a.venc < 0).length, trocar = ALUNOS.filter(a => a.treinoDias > S.cfg.validade).length;
+  const porProf = PROFS.map(p => [p, ALUNOS.filter(a => ownerOf(a) === p.id).length]).sort((x,y) => y[1]-x[1]); const mx = porProf[0][1];
+  return `<div class="top"><h1>Visão geral</h1><span class="muted">${esc(S.cfg.nome)}</span></div>
+  <div class="grid4"><div class="card kpi"><b>${ALUNOS.length.toLocaleString('pt-BR')}</b><span>alunos ativos</span></div><div class="card kpi"><b>${hoje}</b><span>entradas hoje</span></div><div class="card kpi"><b>${sumidos}</b><span>sem vir há ${S.cfg.sumido}+ dias</span></div><div class="card kpi"><b>${vencidos}</b><span>mensalidades vencidas</span></div></div>
+  <div class="grid2" style="align-items:start"><div class="card" style="display:grid;gap:12px"><h2>Alunos por professor</h2><div class="bars">${porProf.slice(0,10).map(([p,n]) => `<div class="bar"><span>${esc(p.n)}</span><i style="width:${n/mx*100}%;background:${p.c}"></i><span>${n}</span></div>`).join('')}</div></div>
+  <div class="card" style="display:grid;gap:10px"><h2>Risco de cancelamento</h2><p class="muted" style="margin:0">${sumidos} alunos não vêm há mais de ${S.cfg.sumido} dias e ${trocar} estão com treino de mais de ${S.cfg.validade} dias. São os que mais cancelam: a recepção e os professores podem chamar hoje.</p><div class="list">${ALUNOS.filter(a => a.ult > 20).slice(0,5).map(a => `<div class="item" style="cursor:default">${av(a.n,a.c,32)}<span class="grow"><b>${esc(a.n)}</b><small>${a.ult} dias sem vir · professor ${esc(P(ownerOf(a)).n)}</small></span><span class="tag warn">Chamar</span></div>`).join('')}</div></div></div>`;
+}
+/* ---------- render ---------- */
+function render(){
+  if (!(U && U.tipo === 'recep' && view === 'novo')) pararCam();
+  if (!U) { $('app').innerHTML = viewLogin(); bindLogin(); return; }
+  if (U.uid && (!U_(U.uid) || U_(U.uid).bloq)) { setUser(null); try { sessionStorage.removeItem('pulso_user'); } catch (e) {} toast('Seu acesso foi bloqueado pelo gestor.'); return render(); }
+  if (U.tipo === 'aluno' && (!A(U.id) || alBloq(A(U.id)))) { setUser(null); return render(); }
+  if (!view) view = NAV[U.tipo][0][0];
+  let html = '';
+  if (U.tipo === 'prof') html = sel ? alunoFicha(A(sel)) : view === 'inicio' ? profInicio() : view === 'alunos' ? profAlunos() : view === 'montar' ? profMontar() : profAvisos();
+  if (U.tipo === 'recep') html = view === 'entrada' ? recepEntrada() : view === 'novo' ? recepNovo() : recepBusca();
+  if (U.tipo === 'aluno') html = view === 'treino' ? alunoTreino() : view === 'evolucao' ? alunoEvolucao() : alunoAulas();
+  if (U.tipo === 'gestor') html = view === 'painel' ? gestorPainel() : view === 'equipe' ? gestorEquipe() : view === 'galunos' ? gestorAlunos() : view === 'gaulas' ? gestorAulas() : gestorConfig();
+  const fa = document.activeElement && document.activeElement.id, pos = fa && document.activeElement.selectionStart;
+  $('app').innerHTML = shell(html); bindShell(); bind(); ligarCrono();
+  if (fa && $(fa)) { $(fa).focus(); try { $(fa).setSelectionRange(pos, pos); } catch (e) {} }
+}
+function bind(){
+  const on = (sel_, fn) => document.querySelectorAll(sel_).forEach(el => fn(el));
+  on('[data-al]', b => b.onclick = () => { sel = b.dataset.al; render(); scrollTo(0,0); });
+  on('[data-back]', b => b.onclick = () => { sel = null; render(); });
+  on('[data-edit]', b => b.onclick = () => { const a = A(b.dataset.edit); const t = {}; treinosOf(a).forEach(x => t[x.k] = JSON.parse(JSON.stringify(x))); if (!Object.keys(t).length) t.A = {k:'A', nome:'Treino A', itens:[]}; builder = {a:a.id, t, k:Object.keys(t)[0]}; sel = null; view = 'montar'; render(); scrollTo(0,0); });
+  ['q','qb'].forEach(id => $(id) && ($(id).oninput = e => { busca = e.target.value; render(); }));
+  $('lq') && ($('lq').oninput = e => { libq = e.target.value; render(); });
+  ['rq','rq2'].forEach(id => $(id) && ($(id).oninput = e => { rq = e.target.value; rsel = null; render(); }));
+  on('[data-g]', b => b.onclick = () => { gf = b.dataset.g; render(); });
+  on('[data-k]', b => b.onclick = () => { syncName(); builder.k = b.dataset.k; render(); });
+  on('[data-addk]', b => b.onclick = () => { syncName(); const k = 'ABCDEFG'[Object.keys(builder.t).length]; if (!k) return; builder.t[k] = {k, nome:'Treino ' + k, itens:[]}; builder.k = k; render(); });
+  on('[data-add]', b => b.onclick = () => { syncName(); const e = exById(b.dataset.add); builder.t[builder.k].itens.push({id:e.id, s:e.g==='Cardio'?1:3, r:e.g==='Cardio'?'20 min':'12', c:'', d:'60s', o:''}); render(); });
+  const it = () => builder.t[builder.k].itens;
+  on('[data-rm]', b => b.onclick = () => { syncName(); it().splice(+b.dataset.rm, 1); render(); });
+  on('[data-up]', b => b.onclick = () => { syncName(); const i = +b.dataset.up; if (i > 0) [it()[i-1], it()[i]] = [it()[i], it()[i-1]]; render(); });
+  on('[data-dn]', b => b.onclick = () => { syncName(); const i = +b.dataset.dn; if (i < it().length-1) [it()[i+1], it()[i]] = [it()[i], it()[i+1]]; render(); });
+  on('[data-f]', inp => inp.oninput = () => { it()[+inp.dataset.i][inp.dataset.f] = inp.value; });
+  on('[data-cancel]', b => b.onclick = () => { builder = null; render(); });
+  on('[data-salvar]', b => b.onclick = () => { syncName(); const vazio = Object.values(builder.t).some(t => !t.itens.length); if (vazio) return toast('Cada divisão precisa de pelo menos 1 exercício.'); S.treinos[builder.a] = Object.values(builder.t); const antes = ownerOf(A(builder.a)); S.owner[builder.a] = U.id; save(); toast(antes === U.id ? 'Treino salvo.' : 'Treino salvo. Agora os avisos de chegada deste aluno vêm para você.'); sel = builder.a; builder = null; render(); });
+  on('[data-rs]', b => b.onclick = () => { rsel = b.dataset.rs; render(); });
+  on('[data-face]', b => b.onclick = () => { let a = rsel ? A(rsel) : null; if (!a) { const c = ALUNOS.filter(x => x.face && !alBloq(x)); a = c[Math.floor(Math.random()*c.length)]; } if (!a.face || alBloq(a)) return; registrarEntrada(a, 'facial'); toast(`${a.n} liberado. Aviso enviado para ${P(ownerOf(a)).n}.`); rsel = null; rq = ''; render(); });
+  on('[data-qr]', b => b.onclick = () => { const a = A(rsel); registrarEntrada(a, 'qr'); toast(`${a.n} liberado por QR code.`); rsel = null; rq = ''; render(); });
+
+  on('[data-pick]', b => b.onclick = () => abrirPicker());
+  $('nf_lgpd') && ($('nf_lgpd').onchange = () => { lerNovo(); if (!nf.lgpd) { nf.foto = null; pararCam(); } render(); });
+  on('[data-camon]', b => b.onclick = async () => {
+    try {
+      camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}, audio:false});
+      $('nf_cam').innerHTML = '<video autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;transform:scaleX(-1)"></video>';
+      $('nf_cam').querySelector('video').srcObject = camStream;
+    } catch (e) { toast('Câmera indisponível aqui. Use "Capturar rosto" para simular.'); }
+  });
+  on('[data-snap]', b => b.onclick = () => {
+    lerNovo(); const v = $('nf_cam').querySelector('video');
+    if (v && v.videoWidth) { const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * v.videoHeight / v.videoWidth); const g = c.getContext('2d'); g.translate(c.width, 0); g.scale(-1, 1); g.drawImage(v, 0, 0, c.width, c.height); nf.foto = c.toDataURL('image/jpeg', .7); }
+    else nf.foto = fotoSimulada(nf.n);
+    pararCam(); render();
+  });
+  NF.forEach(k => { const el = $('nf_' + k); if (!el) return; el.oninput = el.onchange = () => {
+    if (k === 'cpf' || k === 'rcpf') el.value = mascCpf(el.value);
+    if (k === 'tel' || k === 'rtel') el.value = mascTel(el.value);
+    if (k === 'cep') el.value = mascCep(el.value);
+    const antes = idadeDe(nf.nasc); lerNovo();
+    if (k === 'nasc' && (antes == null || (antes < 18) !== (idadeDe(nf.nasc) < 18) || antes !== idadeDe(nf.nasc))) render();
+  }; });
+  on('[data-cadastrar]', b => b.onclick = () => {
+    lerNovo(); const err = $('nf_err'), id = idadeDe(nf.nasc), menor = id != null && id < 18;
+    const falha = (m, f) => { err.textContent = m; f && $(f) && $(f).focus(); };
+    if (nf.n.trim().split(' ').filter(Boolean).length < 2) return falha('Digite nome e sobrenome.', 'nf_n');
+    if (!cpfOk(nf.cpf)) return falha('CPF inválido. Confira os números.', 'nf_cpf');
+    if (ALUNOS.find(a => a.cpf && a.cpf.replace(/\D/g,'') === nf.cpf.replace(/\D/g,''))) return falha('Já existe um aluno com este CPF.', 'nf_cpf');
+    if (!nf.nasc || id == null || id < 3 || id > 110) return falha('Informe a data de nascimento.', 'nf_nasc');
+    if (nf.tel.replace(/\D/g,'').length < 10) return falha('Digite o WhatsApp com DDD.', 'nf_tel');
+    if (nf.cep.replace(/\D/g,'').length !== 8) return falha('Digite o CEP com 8 números.', 'nf_cep');
+    if (!nf.rua.trim() || !nf.num.trim() || !nf.bairro.trim() || !nf.cidade.trim()) return falha('Preencha rua, número, bairro e cidade.', !nf.rua.trim() ? 'nf_rua' : !nf.num.trim() ? 'nf_num' : !nf.bairro.trim() ? 'nf_bairro' : 'nf_cidade');
+    if (menor) {
+      if (nf.rn.trim().split(' ').filter(Boolean).length < 2) return falha('Digite o nome completo do responsável.', 'nf_rn');
+      if (!cpfOk(nf.rcpf)) return falha('CPF do responsável inválido.', 'nf_rcpf');
+      if (nf.rtel.replace(/\D/g,'').length < 10) return falha('Digite o WhatsApp do responsável com DDD.', 'nf_rtel');
+    }
+    if (nf.lgpd && !nf.foto) return falha('Capture o rosto ou desmarque a autorização para usar QR code.');
+    const a = {id:'n' + Date.now(), n:nf.n.trim(), c:CORES[S.novos.length % 8], prof:nf.prof, idade:id, plano:nf.plano, face:nf.lgpd, foto:nf.foto, ult:0, venc:30, obj:nf.obj, treinoDias:0, peso:[0,0,0,0,0,0], treinos:[], tel:nf.tel, cpf:nf.cpf, nasc:nf.nasc,
+      end:`${nf.rua.trim()}, ${nf.num.trim()} · ${nf.bairro.trim()} · ${nf.cidade.trim()} · CEP ${nf.cep}`, resp: menor ? `${nf.rn.trim()} (${nf.rpar}) · CPF ${nf.rcpf} · ${nf.rtel}` : '', novo:true};
+    S.novos.unshift(a); ALUNOS.unshift(a); save();
+    toast(`${a.n.split(' ')[0]} cadastrado${a.face ? ' com facial' : ' (entrada por QR code)'}. Aviso de chegada: ${P(a.prof).n}.`);
+    nf = null; rq = a.n; rsel = a.id; view = 'entrada'; render();
+  });
+  on('[data-usr]', b => b.onclick = () => abrirUsuario(b.dataset.usr));
+  on('[data-bloq]', b => b.onclick = () => { const u = U_(b.dataset.bloq); u.bloq = !u.bloq; if (!u.bloq) delete u.bloq; save(); toast(u.bloq ? `${u.n.split(' ')[0]} bloqueado: não consegue mais entrar no sistema.` : `${u.n.split(' ')[0]} desbloqueado.`); render(); });
+  on('[data-ef]', b => b.onclick = () => { ef = b.dataset.ef; render(); });
+  $('gq') && ($('gq').oninput = e => { gq = e.target.value; render(); const g = $('gq'); g.focus(); g.setSelectionRange(gq.length, gq.length); });
+  on('[data-gf2]', b => b.onclick = () => { gf2 = b.dataset.gf2; render(); });
+  on('[data-gal]', b => b.onclick = () => abrirAluno(b.dataset.gal));
+  on('[data-bal]', b => b.onclick = () => { const a = A(b.dataset.bal); if (alBloq(a)) delete S.bloqAl[a.id]; else S.bloqAl[a.id] = true; save(); toast(alBloq(a) ? `${a.n.split(' ')[0]} bloqueado: a catraca não libera a entrada.` : `${a.n.split(' ')[0]} desbloqueado.`); render(); });
+  on('[data-novaaula]', b => b.onclick = () => abrirAula());
+  on('[data-delaula]', b => b.onclick = () => { S.aulas = S.aulas.filter(c => c.id !== b.dataset.delaula); save(); toast('Aula removida.'); render(); });
+  on('[data-salvacfg]', b => b.onclick = () => { const sm = parseInt($('cf_sum').value,10), vl = parseInt($('cf_val').value,10); if (!$('cf_nome').value.trim() || !(sm > 0) || !(vl > 0)) return toast('Confira o nome e os números de dias.'); S.cfg = {nome:$('cf_nome').value.trim(), sumido:sm, validade:vl, aviso:$('cf_av').checked}; save(); toast('Ajustes salvos.'); render(); });
+  on('[data-salvame]', b => b.onclick = () => { const eu = U_(U.uid), n = $('me_n').value.trim(), l = $('me_l').value.trim(), s = $('me_s').value; const e = $('me_err');
+    if (n.length < 3) return e.textContent = 'Digite seu nome.'; if (l.length < 3 || /\s/.test(l)) return e.textContent = 'Login com pelo menos 3 caracteres e sem espaço.';
+    if (S.staff.find(x => x.login.toLowerCase() === l.toLowerCase() && x !== eu)) return e.textContent = 'Já existe um acesso com este login.';
+    if (s && s.length < 4) return e.textContent = 'A senha precisa ter pelo menos 4 caracteres.';
+    Object.assign(eu, {n, login:l}); if (s) eu.senha = s; save(); toast('Sua conta foi atualizada.'); render(); });
+  on('[data-reset]', b => b.onclick = () => { try { localStorage.removeItem(KEY); sessionStorage.removeItem('pulso_user'); } catch (e) {} location.reload(); });
+  on('[data-sim]', b => b.onclick = () => { const m = meusAlunos(); if (!m.length) return toast('Você ainda não tem alunos com treino seu.'); registrarEntrada(m[Math.floor(Math.random()*m.length)], 'facial'); });
+  on('[data-tk]', b => b.onclick = () => { tk = +b.dataset.tk; render(); });
+  on('[data-iniciar]', b => b.onclick = () => { const a = A(U.id); S.sessao[a.id] = novaSessao(a, +b.dataset.iniciar); save(); toast('Treino iniciado. Bom treino!'); render(); scrollTo(0,0); });
+  const ss = U && U.tipo === 'aluno' ? S.sessao[U.id] : null;
+  if (ss) {
+    on('[data-kg]', x => x.oninput = () => { ss.d[x.dataset.kg].sets[x.dataset.j].kg = x.value.replace(',', '.'); save(); });
+    on('[data-rp]', x => x.oninput = () => { ss.d[x.dataset.rp].sets[x.dataset.j].r = x.value; save(); });
+    on('[data-obs]', x => x.oninput = () => { ss.d[x.dataset.obs].obs = x.value; save(); });
+    on('[data-ok]', b => b.onclick = () => { const i = b.dataset.ok, s = ss.d[i].sets[b.dataset.j]; s.ok = !s.ok; save();
+      if (s.ok) { const it = treinosOf(A(U.id))[ss.k].itens[i]; if (!ss.d[i].sets.every(x => x.ok)) desc = {fim: Date.now() + segDesc(it.d) * 1000}; else { desc = null; toast('Exercício concluído!'); } }
+      const y = scrollY; render(); scrollTo(0, y); });
+    on('[data-maisset]', b => b.onclick = () => { const st = ss.d[b.dataset.maisset].sets, u = st[st.length - 1] || {kg:'', r:''}; st.push({kg:u.kg, r:u.r, ok:false}); save(); const y = scrollY; render(); scrollTo(0, y); });
+    on('[data-vid]', x => x.onchange = () => { const f = x.files && x.files[0]; if (!f) return; const k = U.id + '_' + x.dataset.vid; if (vids[k]) URL.revokeObjectURL(vids[k]); vids[k] = URL.createObjectURL(f); ss.d[x.dataset.vid].vid = true; save(); toast('Vídeo anexado. O professor vai poder ver a sua execução.'); const y = scrollY; render(); scrollTo(0, y); });
+    on('[data-cancelsess]', b => b.onclick = () => { $('ovb').innerHTML = `<h2>Cancelar o treino?</h2><p class="muted" style="margin:0">O que você anotou neste treino será descartado.</p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-ovclose>Continuar treinando</button><button class="btn" data-sim2 style="background:#c21d36">Cancelar treino</button></div>`; $('ov').hidden = false;
+      $('ovb').querySelector('[data-ovclose]').onclick = () => fecharOv();
+      $('ovb').querySelector('[data-sim2]').onclick = () => { delete S.sessao[U.id]; desc = null; save(); fecharOv(); render(); }; });
+    on('[data-fim]', b => b.onclick = () => {
+      const a = A(U.id), t = treinosOf(a)[ss.k], dur = (Date.now() - ss.ini) / 1000;
+      const exs = t.itens.map((it, i) => ({id:it.id, n:exById(it.id).n, sets:ss.d[i].sets.map(s => ({kg:s.kg, r:s.r, ok:s.ok})), obs:ss.d[i].obs.trim(), vid:!!ss.d[i].vid}));
+      const series = exs.reduce((s, e) => s + e.sets.filter(x => x.ok).length, 0);
+      if (!series) return toast('Marque pelo menos uma série com ✓ antes de finalizar.');
+      const vol = exs.reduce((s, e) => s + e.sets.filter(x => x.ok).reduce((q, x) => q + (parseFloat(x.kg) || 0) * (parseInt(x.r, 10) || 0), 0), 0);
+      const h = {ini:ss.ini, dur, nome:t.nome, k:t.k, series, vol, exs};
+      (S.hist[a.id] = S.hist[a.id] || []).unshift(h); S.hist[a.id] = S.hist[a.id].slice(0, 30);
+      S.feitos[a.id] = (S.feitos[a.id] || 0) + 1; delete S.sessao[a.id]; desc = null; tk = (ss.k + 1); save();
+      const obs = exs.filter(e => e.obs).length;
+      $('ovb').innerHTML = `<h2>Treino concluído! 💪</h2><div class="grid3"><div class="card kpi"><b>${fmtT(dur)}</b><span>na academia</span></div><div class="card kpi"><b>${series}</b><span>séries feitas</span></div><div class="card kpi"><b>${Math.round(vol)} kg</b><span>levantados no total</span></div></div><p class="muted" style="margin:0">${obs ? obs + (obs > 1 ? ' observações foram enviadas' : ' observação foi enviada') + ' para ' + esc(P(ownerOf(a)).n) + '. ' : ''}O próximo treino já está pronto.</p><button class="btn" data-ovclose>Fechar</button>`;
+      $('ov').hidden = false; $('ovb').querySelector('[data-ovclose]').onclick = () => { fecharOv(); render(); };
+    });
+  }
+  on('[data-res]', b => b.onclick = () => { const r = S.reservas[U.id] = S.reservas[U.id] || []; const i = r.indexOf(b.dataset.res); i >= 0 ? r.splice(i,1) : r.push(b.dataset.res); save(); render(); });
+}
+function syncName(){ const tn = $('tn'); if (tn && builder) builder.t[builder.k].nome = tn.value; }
+render();
+}
+</script>
+</body>
+</html>
