@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulso Aviso · Chegada do aluno no relógio do professor</title>
+<meta name="description" content="O aluno passa na facial e o relógio dos professores avisa na hora.">
+<meta name="theme-color" content="#11141b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4f7;--card:#fff;--ink:#11141b;--mute:#5d6372;--line:#e3e5ec;--p:#ff3d57;--soft:#ffe8ec;--ok:#1f9d63}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+h1,h2,h3{margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1}
+h2{font-size:19px}
+.muted{color:var(--mute)}
+header{position:sticky;top:0;z-index:20;background:#11141b;color:#fff;padding:12px clamp(14px,3vw,28px) 0}
+.hrow{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:1180px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px}
+.logo svg{width:32px;height:32px}
+.logo small{display:block;font-weight:600;font-size:12px;color:#9aa0ad}
+.tabs{display:flex;gap:4px;max-width:1180px;margin:10px auto 0;overflow-x:auto}
+.tabs button{border:0;background:none;color:#b4b9c6;font-weight:700;padding:12px 16px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;font-size:15px}
+.tabs button[aria-selected=true]{color:#fff;border-color:var(--p)}
+main{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,28px) clamp(14px,3vw,28px) 60px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.4vw,22px)}
+.grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:var(--p);color:#fff;font-weight:800;padding:13px 18px;cursor:pointer;min-height:46px;text-decoration:none}
+.btn.dark{background:#11141b}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{min-height:36px;padding:7px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,.tabs button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ff8597;outline-offset:2px}
+input,select{width:100%;min-height:46px;border:1px solid #d5d8e0;border-radius:12px;padding:10px 12px;background:#fff;font-size:16px}
+label.f{display:grid;gap:6px;font-weight:700;font-size:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left;width:100%}
+button.item{cursor:pointer}button.item:hover{border-color:#c9ccd6}
+.item .grow{flex:1;min-width:0}.item b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.item small{color:var(--mute)}
+.av{flex:none;display:grid;place-items:center;border-radius:50%;color:#fff;font-weight:800}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:#eef0f4;color:#3c4250;white-space:nowrap}
+.tag.ok{background:#e3f6ec;color:#13643d}.tag.red{background:var(--soft);color:#b0122a}
+.cam{position:relative;border-radius:16px;overflow:hidden;background:#0b0d12;aspect-ratio:4/3}
+.cam svg{width:100%;height:100%;display:block}
+.scan{animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%,100%{transform:translateY(-70px)}50%{transform:translateY(70px)}}
+.res{position:absolute;inset:auto 12px 12px 12px;background:rgba(17,20,27,.92);color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;transform:translateY(20px);opacity:0;transition:.3s}
+.res.on{transform:none;opacity:1}
+.res .chk{flex:none;width:38px;height:38px;border-radius:50%;background:var(--ok);display:grid;place-items:center;font-size:20px;font-weight:800}
+.res small{color:#b4b9c6;display:block}
+.watches{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wbox{text-align:center;font-size:13px;font-weight:700;display:grid;gap:4px}
+.wbox svg{width:100%;max-width:150px;margin:0 auto;height:auto;transition:transform .3s}
+.wbox.on svg{transform:scale(1.06)}
+.wbox small{color:var(--mute);font-weight:600}
+.big{display:grid;place-items:center;padding:10px 0}
+.big svg{width:min(260px,70vw);height:auto;filter:drop-shadow(0 18px 34px rgba(0,0,0,.28))}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi b{display:block;font-size:26px}.kpi span{font-size:13px;color:var(--mute)}
+.demo{font-size:13px;color:var(--mute);background:#f7f8fa;border-radius:10px;padding:10px 12px;margin:0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#11141b;color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;z-index:90;max-width:92vw;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pop{position:fixed;top:78px;right:16px;z-index:60;width:170px;transition:.35s}
+.pop.off{transform:translateY(-16px) scale(.92);opacity:0;pointer-events:none}
+.pop svg{width:100%;height:auto;filter:drop-shadow(0 16px 30px rgba(0,0,0,.35))}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 12px;font-weight:700;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:#11141b;color:#fff;border-color:#11141b}
+.ov{position:fixed;inset:0;background:rgba(10,12,16,.55);z-index:80;display:grid;place-items:center;padding:16px}
+.ov>div{background:#fff;border-radius:18px;padding:20px;width:min(440px,100%);display:grid;gap:12px;max-height:90vh;overflow:auto}
+@media(max-width:600px){.watches{gap:6px}.wbox{font-size:12px}.kpis{gap:6px}.kpi b{font-size:21px}.pop{width:130px;top:70px;right:10px}}
+@media(prefers-reduced-motion:reduce){.scan{animation:none}.res,.pop,.wbox svg{transition:none}}
+.status{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #bfe8d1;background:#f1fbf5;border-radius:14px;padding:12px 14px}.status small{display:block;color:var(--mute);font-size:13px}.status.oc{border-color:#f2c36b;background:#fff8ea}
+</style>
+</head>
+<body>
+<header><div class="hrow"><div class="logo"><svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#ff3d57"/><path d="M5 18h6l3-7 5 13 3-6h7" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Pulso Aviso<small>O aluno chegou, os professores já sabem</small></span></div></div>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="catraca">Catraca</button><button role="tab" data-tab="prof">Professor</button><button role="tab" data-tab="gestor">Gestor</button></nav></header>
+<main id="app"></main>
+<div id="pop" class="pop off" aria-live="polite"></div>
+<div id="ov" class="ov" hidden><div id="ovb" role="dialog" aria-modal="true"></div></div>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ini = n => n.split(' ').filter(Boolean).map(w => w[0]).slice(0,2).join('').toUpperCase();
+const hhmm = t => new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const CORES = ['#ff3d57','#2563eb','#0ea5b7','#7c3aed','#d97706','#059669','#db2777','#475569'];
+const av = (n, c, s = 38) => `<span class="av" style="width:${s}px;height:${s}px;background:${c};font-size:${s*.36}px">${esc(ini(n))}</span>`;
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647; const pick = a => a[Math.floor(rnd() * a.length)];
+const NOMES = ['Ana','Bruno','Carla','Diego','Elisa','Felipe','Gabriela','Heitor','Isabela','João','Karina','Lucas','Mariana','Nicolas','Olívia','Pedro','Rafaela','Samuel','Tainá','Vinícius','Yasmin','Caio','Letícia','Matheus','Bianca','Gustavo','Júlia','Thiago','Camila','Rodrigo','Larissa','André','Beatriz','Leonardo','Fernanda','Eduardo','Amanda','Renan','Natália','Vitor'];
+const SOBR = ['Souza','Lima','Oliveira','Santos','Pereira','Costa','Rodrigues','Almeida','Nascimento','Ferreira','Carvalho','Gomes','Martins','Rocha','Ribeiro','Barbosa','Moura','Teixeira','Castro','Prado'];
+const PROF_BASE = ['Rafael Moura','Bianca Lopes','Diego Rocha','Camila Prado','Thiago Nunes','Juliana Reis','Marcos Vieira','Patrícia Alves','Leandro Faria','Renata Duarte','Felipe Aragão','Sabrina Torres'];
+const PERIODOS = ['Manhã','Tarde','Noite'];
+const KEY = 'pulso_aviso_v1';
+let S = {}; try { S = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { S = {}; }
+S.novosAl = S.novosAl || []; S.novosProf = S.novosProf || []; S.ent = S.ent || []; S.removidos = S.removidos || [];
+if (!S.ocup) S.ocup = {p2: {ate: 0, desde: Date.now()}};
+const hoje = new Date().toDateString(); S.ent = S.ent.filter(e => new Date(e.t).toDateString() === hoje);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} try { bc && bc.postMessage({sync:1}); } catch (e) {} };
+const PROFS = PROF_BASE.map((n, i) => ({id:'p' + i, n, c:CORES[i % 8], per:PERIODOS[i % 3]})).concat(S.novosProf).filter(p => !S.removidos.includes(p.id));
+const ALUNOS = [];
+for (let i = 0; i < 320; i++) ALUNOS.push({id:'a' + i, n:pick(NOMES) + ' ' + pick(SOBR), c:CORES[i % 8]});
+S.novosAl.forEach(a => ALUNOS.unshift(a));
+const P = id => PROFS.find(p => p.id === id) || PROFS[0];
+const A = id => ALUNOS.find(a => a.id === id);
+const ocupado = id => { const o = S.ocup[id]; if (!o) return false; if (o.ate && o.ate < Date.now()) { delete S.ocup[id]; save(); return false; } return true; };
+const ocupTxt = id => { const o = S.ocup[id]; if (!o) return ''; if (!o.ate) return 'Ocupado até desligar'; const m = Math.max(1, Math.ceil((o.ate - Date.now()) / 60000)); return 'Ocupado · volta em ' + m + ' min'; };
+let tab = 'catraca', eu = PROFS[0].id, ultimo = null, aq = '', gq = '', gp = 'Todos', popT;
+let bc = null; try { bc = new BroadcastChannel('pulso_aviso'); } catch (e) {}
+const toast = m => { document.querySelectorAll('.toast').forEach(x => x.remove()); const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status'); t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 3200); };
+
+function relogio(a, aceso, t){
+  const n = a ? esc(a.n.split(' ')[0]) : '';
+  return `<svg viewBox="0 0 200 260" role="img" aria-label="${a ? 'Relógio: ' + n + ' chegou' : 'Relógio sem avisos'}"><rect x="62" y="0" width="76" height="60" rx="14" fill="#2a2f3a"/><rect x="62" y="200" width="76" height="60" rx="14" fill="#2a2f3a"/><rect x="186" y="104" width="10" height="34" rx="4" fill="#3a404c"/><circle cx="100" cy="130" r="92" fill="#1a1d24"/><circle cx="100" cy="130" r="80" fill="#000"/>${aceso && a ? `<circle cx="100" cy="88" r="20" fill="#ff3d57"/><text x="100" y="94" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="15" fill="#fff">${esc(ini(a.n))}</text><text x="100" y="132" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="19" fill="#fff">${n} chegou</text><text x="100" y="154" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" fill="#b4b9c6">passou na catraca</text><text x="100" y="176" text-anchor="middle" font-family="Manrope,sans-serif" font-size="13" font-weight="700" fill="#ff8597">${hhmm(t || Date.now())}</text>` : `<text x="100" y="128" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="30" fill="#fff">${hhmm(Date.now())}</text><text x="100" y="152" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" fill="#6b7280">sem avisos</text>`}</svg>`;
+}
+
+/* ---------- catraca ---------- */
+function vCatraca(){
+  const ua = ultimo && A(ultimo.a);
+  const mostrar = PROFS.slice(0, 3);
+  const lista = aq ? ALUNOS.filter(a => norm(a.n).includes(norm(aq))).slice(0,6) : [];
+  const livres = PROFS.filter(p => !ocupado(p.id)).length;
+  return `<div><h1>Leitura facial na catraca</h1><p class="muted" style="margin:6px 0 0">O aluno passa na facial e, na mesma hora, o relógio dos professores mostra que ele chegou. Quem estiver ocupado atendendo não é incomodado.</p></div>
+  <div class="grid2"><div class="card" style="display:grid;gap:12px">
+   <div class="cam"><svg viewBox="0 0 400 300" aria-label="Leitor facial (simulado)"><rect width="400" height="300" fill="#0b0d12"/><circle cx="200" cy="128" r="56" fill="#1d212b"/><path d="M110 300c0-60 40-96 90-96s90 36 90 96" fill="#1d212b"/><path d="M120 50h-30v30M280 50h30v30M120 230h-30v-30M280 230h30v-30" stroke="#ff3d57" stroke-width="5" fill="none"/><g class="scan"><rect x="90" y="138" width="220" height="3" fill="#ff3d57" opacity=".85"/></g></svg></div>
+   <button class="btn" data-passar>Simular aluno passando na facial</button>
+   <label class="f">Ou escolha quem vai passar<input id="aq" type="search" placeholder="Digite o nome do aluno" value="${esc(aq)}" autocomplete="off"></label>
+   ${lista.length ? `<div class="list">${lista.map(a => `<button class="item" data-a="${a.id}">${av(a.n,a.c,34)}<span class="grow"><b>${esc(a.n)}</b></span><span class="tag">Passar</span></button>`).join('')}</div>` : aq ? '<p class="muted" style="margin:0">Nenhum aluno com esse nome.</p>' : ''}
+  </div>
+  <div style="display:grid;gap:18px"><div class="card" style="display:grid;gap:12px"><h2>Relógios dos professores</h2>
+   <div class="watches">${mostrar.map(p => { const oc = ocupado(p.id), acende = ultimo && !oc; return `<div class="wbox ${acende ? 'on' : ''}">${oc ? relogioOcupado() : relogio(acende ? ua : null, acende, ultimo && ultimo.t)}<span>${esc(p.n.split(' ')[0])}</span><small>${oc ? 'ocupado: não vibrou' : ultimo ? 'recebeu o aviso' : 'disponível'}</small></div>`; }).join('')}</div>
+   <p class="demo">${livres} de ${PROFS.length} professores disponíveis recebem o aviso. Quem marcou "Ocupado" no relógio não é interrompido e vê quem chegou depois, na lista.</p></div>
+  <div class="card" style="display:grid;gap:10px"><h2>Entradas de hoje <span class="tag">${S.ent.length}</span></h2>
+   <div class="list">${S.ent.slice(0,8).map(e => { const a = A(e.a); return a ? `<div class="item">${av(a.n,a.c,34)}<span class="grow"><b>${esc(a.n)}</b></span><span class="tag">${hhmm(e.t)}</span></div>` : ''; }).join('') || '<p class="muted" style="margin:0">Ninguém passou ainda hoje.</p>'}</div></div></div></div>`;
+}
+function relogioOcupado(){
+  return `<svg viewBox="0 0 200 260" role="img" aria-label="Relógio em modo ocupado"><rect x="62" y="0" width="76" height="60" rx="14" fill="#2a2f3a"/><rect x="62" y="200" width="76" height="60" rx="14" fill="#2a2f3a"/><rect x="186" y="104" width="10" height="34" rx="4" fill="#3a404c"/><circle cx="100" cy="130" r="92" fill="#1a1d24"/><circle cx="100" cy="130" r="80" fill="#000"/><circle cx="100" cy="92" r="18" fill="#3a2a00"/><path d="M93 84v16M107 84v16" stroke="#f5b83d" stroke-width="5" stroke-linecap="round"/><text x="100" y="138" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="19" fill="#f5b83d">Ocupado</text><text x="100" y="160" text-anchor="middle" font-family="Manrope,sans-serif" font-size="12" fill="#8b91a1">sem vibração</text><text x="100" y="180" text-anchor="middle" font-family="Manrope,sans-serif" font-size="13" font-weight="700" fill="#6b7280">${hhmm(Date.now())}</text></svg>`;
+}
+function passar(a){
+  const e = {a:a.id, t:Date.now()};
+  S.ent.unshift(e); S.ent = S.ent.slice(0, 300); save(); ultimo = e;
+  try { bc && bc.postMessage(e); } catch (x) {}
+  receber(e); render();
+}
+function receber(e){
+  if (tab !== 'prof' || ocupado(eu)) return;
+  const a = A(e.a); if (!a) return;
+  $('pop').innerHTML = relogio(a, true, e.t); $('pop').classList.remove('off');
+  clearTimeout(popT); popT = setTimeout(() => $('pop').classList.add('off'), 5000);
+  try { navigator.vibrate && navigator.vibrate([200,100,200]); } catch (x) {}
+  if ('Notification' in window && Notification.permission === 'granted') { try { new Notification(a.n.split(' ')[0] + ' chegou', {body:a.n + ' passou na catraca às ' + hhmm(e.t), tag:'pulso-' + e.t, silent:false}); } catch (x) {} }
+}
+
+/* ---------- professor ---------- */
+function vProf(){
+  const p = P(eu), oc = ocupado(eu), ult = S.ent[0] && A(S.ent[0].a);
+  const perm = 'Notification' in window ? Notification.permission : 'indisponivel';
+  const desde = oc && S.ocup[eu].desde, perdidos = oc ? S.ent.filter(e => e.t >= desde).length : 0;
+  return `<div class="row" style="justify-content:space-between"><div class="row">${av(p.n,p.c,48)}<div><h1>${esc(p.n)}</h1><span class="muted">Turno da ${esc(p.per.toLowerCase())}</span></div></div>
+   <label class="f" style="min-width:220px">Ver como<select id="eu">${PROFS.map(x => `<option value="${x.id}" ${x.id===eu?'selected':''}>${esc(x.n)}${ocupado(x.id) ? ' (ocupado)' : ''}</option>`).join('')}</select></label></div>
+  <div class="grid2"><div class="card" style="display:grid;gap:14px"><h2>Seu relógio</h2>
+   <div class="big">${oc ? relogioOcupado() : relogio(ult, !!ult, S.ent[0] && S.ent[0].t)}</div>
+   <div class="status ${oc ? 'oc' : ''}"><span><b>${oc ? 'Ocupado' : 'Disponível'}</b><small>${oc ? esc(ocupTxt(eu)) + '. O relógio não vibra.' : 'Você recebe o aviso de cada aluno que chega.'}</small></span>${oc ? '<button class="btn" data-livre>Ficar disponível</button>' : ''}</div>
+   ${oc ? (perdidos ? `<p class="demo" style="margin:0">${perdidos} ${perdidos > 1 ? 'alunos chegaram' : 'aluno chegou'} enquanto você estava ocupado. Veja na lista "Quem chegou hoje".</p>` : '') : `<div style="display:grid;gap:8px"><b style="font-size:14px">Vai atender um aluno? Fique ocupado por:</b><div class="chips">${[[15,'15 min'],[30,'30 min'],[60,'1 hora'],[0,'Até eu desligar']].map(([m,l]) => `<button class="chip" data-ocup="${m}">${l}</button>`).join('')}</div></div>`}
+   ${perm === 'granted' ? '<span class="tag ok" style="justify-self:start">Notificação neste celular ligada: aparece no relógio pareado</span>' : perm === 'indisponivel' ? '' : `<button class="btn dark" data-notif>Receber notificação neste celular</button>`}
+   <p class="demo" style="margin:0">No relógio de verdade, o professor toca em "Ocupado" no próprio relógio ou no celular, sem precisar abrir o sistema.</p></div>
+  <div style="display:grid;gap:18px"><div class="kpis"><div class="card kpi"><b>${S.ent.length}</b><span>chegaram hoje</span></div><div class="card kpi"><b>${PROFS.filter(x => !ocupado(x.id)).length}</b><span>professores livres</span></div><div class="card kpi"><b>${S.ent[0] ? hhmm(S.ent[0].t) : '–'}</b><span>última chegada</span></div></div>
+   <div class="card" style="display:grid;gap:10px"><h2>Quem chegou hoje</h2><div class="list">${S.ent.slice(0,30).map(e => { const a = A(e.a); return a ? `<div class="item">${av(a.n,a.c,34)}<span class="grow"><b>${esc(a.n)}</b><small>${oc && e.t >= desde ? 'Chegou enquanto você estava ocupado' : 'Passou na catraca'}</small></span><span class="tag ${oc && e.t >= desde ? '' : 'ok'}">${hhmm(e.t)}</span></div>` : ''; }).join('') || '<p class="muted" style="margin:0">Ninguém chegou ainda hoje.</p>'}</div></div></div></div>`;
+}
+
+/* ---------- gestor ---------- */
+function vGestor(){
+  const livres = PROFS.filter(p => !ocupado(p.id));
+  return `<div class="row" style="justify-content:space-between"><div><h1>Professores</h1><span class="muted">Quem recebe o aviso de chegada no relógio</span></div><button class="btn" data-novoprof>+ Professor</button></div>
+  <div class="kpis"><div class="card kpi"><b>${PROFS.length}</b><span>professores</span></div><div class="card kpi"><b>${livres.length}</b><span>disponíveis agora</span></div><div class="card kpi"><b>${S.ent.length}</b><span>entradas hoje</span></div></div>
+  <div class="card" style="display:grid;gap:10px"><div class="list">${PROFS.map(p => { const oc = ocupado(p.id); return `<div class="item" style="flex-wrap:wrap">${av(p.n,p.c,38)}<span class="grow"><b>${esc(p.n)}</b><small>Turno da ${esc(p.per.toLowerCase())}</small></span>${oc ? `<span class="tag" style="background:#fff4e0;color:#7a4b00">${esc(ocupTxt(p.id))}</span>` : '<span class="tag ok">Disponível</span>'}<button class="btn ghost sm" data-rem="${p.id}" aria-label="Remover ${esc(p.n)}">Remover</button></div>`; }).join('')}</div>
+   <p class="demo">Todos os professores cadastrados recebem o aviso de qualquer aluno que chegar, menos quem estiver ocupado. Professor que saiu da academia: é só remover.</p></div>
+  <button class="btn ghost" data-reset style="justify-self:start">Restaurar demonstração</button>`;
+}
+function dialogo(html, ok){
+  $('ovb').innerHTML = html; $('ov').hidden = false;
+  const f = $('ovb').querySelector('input'); f && setTimeout(() => f.focus(), 0);
+  $('ovb').querySelector('[data-x]').onclick = () => { $('ov').hidden = true; };
+  $('ovb').querySelector('[data-okd]').onclick = () => { const r = ok(); if (r) $('ovb').querySelector('.err').textContent = r; else { $('ov').hidden = true; render(); } };
+}
+
+function render(){
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab));
+  const fa = document.activeElement && document.activeElement.id, pos = fa && document.activeElement.selectionStart;
+  $('app').innerHTML = tab === 'catraca' ? vCatraca() : tab === 'prof' ? vProf() : vGestor();
+  if (fa && $(fa)) { $(fa).focus(); try { $(fa).setSelectionRange(pos, pos); } catch (e) {} }
+  bind();
+}
+function bind(){
+  const on = (s, f) => document.querySelectorAll(s).forEach(f);
+  on('[data-passar]', b => b.onclick = () => passar(ALUNOS[Math.floor(Math.random() * ALUNOS.length)]));
+  on('[data-a]', b => b.onclick = () => { aq = ''; passar(A(b.dataset.a)); });
+  $('aq') && ($('aq').oninput = e => { aq = e.target.value; render(); });
+  $('eu') && ($('eu').onchange = e => { eu = e.target.value; render(); });
+  on('[data-notif]', b => b.onclick = async () => { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'Pronto! Os avisos aparecem neste celular e no relógio pareado.' : 'Permissão negada. Libere as notificações nas configurações do navegador.'); } catch (e) { toast('Este navegador não permite notificações.'); } render(); });
+  on('[data-novoprof]', b => b.onclick = () => dialogo(`<h2>Novo professor</h2><label class="f">Nome<input id="dn" autocomplete="off" placeholder="Ex.: Paulo Henrique"></label><label class="f">Turno<select id="dt">${PERIODOS.map(x => `<option>${x}</option>`).join('')}</select></label><p class="err" style="color:#c21d36;font-weight:700;margin:0;min-height:1em"></p><div class="row" style="justify-content:flex-end"><button class="btn ghost" data-x>Cancelar</button><button class="btn" data-okd>Adicionar</button></div>`, () => {
+    const n = $('dn').value.trim(); if (n.length < 3) return 'Digite o nome.';
+    const p = {id:'q' + Date.now(), n, c:CORES[(PROFS.length) % 8], per:$('dt').value}; S.novosProf.push(p); PROFS.push(p); save(); toast(n.split(' ')[0] + ' adicionado.'); }));
+  on('[data-ocup]', b => b.onclick = () => { const m = +b.dataset.ocup; S.ocup[eu] = {ate: m ? Date.now() + m * 60000 : 0, desde: Date.now()}; save(); toast(m ? `Ocupado por ${m >= 60 ? '1 hora' : m + ' min'}. O relógio não vai vibrar.` : 'Ocupado até você desligar. O relógio não vai vibrar.'); render(); });
+  on('[data-livre]', b => b.onclick = () => { delete S.ocup[eu]; save(); toast('Disponível: você volta a receber os avisos.'); render(); });
+  on('[data-rem]', b => b.onclick = () => { if (PROFS.length <= 1) return toast('Precisa ter pelo menos um professor.'); const id = b.dataset.rem, p = P(id); S.removidos.push(id); S.novosProf = S.novosProf.filter(x => x.id !== id); delete S.ocup[id]; const k = PROFS.findIndex(x => x.id === id); PROFS.splice(k, 1); if (eu === id) eu = PROFS[0].id; save(); toast(p.n.split(' ')[0] + ' removido.'); render(); });
+  on('[data-reset]', b => b.onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); });
+}
+document.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; $('pop').classList.add('off'); render(); scrollTo(0,0); });
+$('ov').onclick = e => { if (e.target === $('ov')) $('ov').hidden = true; };
+addEventListener('keydown', e => { if (e.key === 'Escape') $('ov').hidden = true; });
+bc && (bc.onmessage = ev => { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) { S.ent = s.ent || S.ent; S.ocup = s.ocup || S.ocup; } } catch (x) {} if (!ev.data.sync) receber(ev.data); if (!(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) render(); });
+setInterval(() => { if (!(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName)) && $('ov').hidden) render(); }, 30000);
+render();
+</script>
+</body>
+</html>
